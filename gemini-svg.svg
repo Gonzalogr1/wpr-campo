@@ -1,0 +1,10 @@
+<svg id="allianceLogoSvg" viewBox="-28 0 456 208" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alliance Specialized Systems Fire Protection &amp; Security">
+  <polygon points="188,16 212,16 172,110 148,110" fill="#001B54" />
+  <polygon points="212,16 252,110 228,110 200,44" fill="#B81D3A" />
+  <text x="200" y="152" text-anchor="middle" font-family="Georgia, &#39;Times New Roman&#39;, serif" font-size="32" font-weight="400" letter-spacing="0.2">
+    <tspan fill="#001B54">Alliance </tspan><tspan fill="#B81D3A">Specialized </tspan><tspan fill="#001B54">Systems</tspan>
+  </text>
+  <text x="200" y="182" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Arial, sans-serif" font-weight="700" font-size="12" letter-spacing="2.6" fill="#B81D3A">
+    FIRE PROTECTION &amp; SECURITY
+  </text>
+</svg>
