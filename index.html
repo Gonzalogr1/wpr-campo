@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#001B54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Alliance WPR Campo v2.4.30</title>
+  <title>Alliance WPR Campo v2.4.31</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -262,14 +262,24 @@
 
         <!-- Fotografía (marca de agua, sin trazo táctil accidental) -->
         <div class="pt-2.5 border-t border-slate-100 space-y-2">
-          <input type="file" id="fotoInput" accept="image/*" capture="environment" class="hidden" />
-          <button type="button" id="btnFoto" class="w-full h-11 rounded-xl border-2 border-dashed border-slate-300 text-alliance-navy text-xs font-bold flex items-center justify-center gap-2 bg-slate-50">
-            <i data-lucide="camera" class="w-4 h-4 text-alliance-red"></i>
-            <span>Tomar / Subir fotografía (con marca de agua)</span>
-          </button>
+          <input type="file" id="fotoInput" accept="image/*" multiple class="hidden" />
+          <input type="file" id="fotoCamInput" accept="image/*" capture="environment" class="hidden" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnFotoCam" class="h-11 rounded-xl border-2 border-dashed border-alliance-navy/50 text-alliance-navy text-[11px] font-bold flex items-center justify-center gap-1.5 bg-blue-50/40">
+              <i data-lucide="camera" class="w-4 h-4 text-alliance-red"></i>
+              <span>Tomar foto</span>
+            </button>
+            <button type="button" id="btnFoto" class="h-11 rounded-xl border-2 border-dashed border-slate-300 text-alliance-navy text-[11px] font-bold flex items-center justify-center gap-1.5 bg-slate-50">
+              <i data-lucide="images" class="w-4 h-4 text-alliance-navy"></i>
+              <span>Subir varias</span>
+            </button>
+          </div>
           <div id="fotoPreviewWrap" class="hidden space-y-2 bg-slate-900/5 p-2 rounded-xl border border-slate-200">
-            <img id="fotoPreviewImg" src="" alt="Vista previa" class="print-photo rounded-lg border border-slate-300" />
-            <div class="flex justify-end"><button type="button" id="btnRemoveFoto" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-alliance-red text-[10px] font-bold">Quitar foto</button></div>
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 px-1">
+              <span id="fotoCountLbl">0 foto(s) adjunta(s)</span>
+              <button type="button" id="btnRemoveAllFotos" class="text-alliance-red underline">Quitar todas</button>
+            </div>
+            <div id="fotoPreviewGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
         </div>
 
@@ -573,7 +583,7 @@
     </section>
 
     <footer class="pt-3 pb-2 text-center text-[10px] font-semibold text-slate-400 tracking-wide">
-      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.4.30 •
+      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.4.31 •
     </footer>
   </main>
 
@@ -652,27 +662,37 @@
   <script>
   (() => {
     'use strict';
-    const APP_VERSION = 'v2.4.30';
+    const APP_VERSION = 'v2.4.31';
     const ADMIN_PIN = '9064';
     const KEYS = {
-      records: 'alliance_wpr_records_v30',
-      ehs: 'alliance_wpr_ehs_v30',
-      tasks: 'alliance_wpr_tasks_v30',
-      materials: 'alliance_wpr_materials_v30',
-      projects: 'alliance_wpr_projects_v30',
-      baselines: 'alliance_wpr_baselines_v30',
-      rosters: 'alliance_wpr_rosters_v30',
-      cloudUrl: 'alliance_wpr_cloud_url_v30',
-      autoCloud: 'alliance_wpr_auto_cloud_v30'
+      records: 'alliance_wpr_records_v31',
+      ehs: 'alliance_wpr_ehs_v31',
+      tasks: 'alliance_wpr_tasks_v31',
+      materials: 'alliance_wpr_materials_v31',
+      projects: 'alliance_wpr_projects_v31',
+      baselines: 'alliance_wpr_baselines_v31',
+      rosters: 'alliance_wpr_rosters_v31',
+      cloudUrl: 'alliance_wpr_cloud_url_v31',
+      autoCloud: 'alliance_wpr_auto_cloud_v31'
     };
 
     const DEFAULT_PROJECTS = [
-      { id: '250023', name: 'Yokohama 250023', zones: ['Bomba CI', 'Alarma Potter', 'Rociadores Nave', 'Hidrantes', 'TBM'] },
-      { id: '260077', name: 'Schneider 260077', zones: ['M23 Rociadores', 'M23 Alarma', 'M24 Rociadores', 'M24 Hidrantes', 'TBM'] }
+      { id: '250023', name: 'Yokohama 250023', zones: [
+        'MIXING - PCR', 'RMS - Raw Material Storage', 'Canteen', 'Chemical Storage',
+        'Mezzaninne Mixing', 'PCR TBM False Ceiling', 'In Rack Warehouse PCR',
+        'PCR Warehouse', 'Under obstructions', 'Sulphur', 'Air Feeder Pipe Line',
+        'Underground Pipe', 'Insulation', 'FAS Plant', 'Pump House', 'Water Tank',
+        'Hidrantes', 'Extintores', 'Otra / General'
+      ]},
+      { id: '260077', name: 'Schneider 260077', zones: [
+        'Edificio M23 - Rociadores', 'Edificio M23 - Oficinas / Hidrantes',
+        'Edificio M24 - Rociadores', 'Edificio M24 - Hidrantes',
+        'Tubería subterránea C900', 'Cuarto de bombas', 'Detección y alarma', 'Otra / General'
+      ]}
     ];
     const DEFAULT_BASELINES = {
-      'Yokohama 250023': { targetPct: 88, planHours: 4200, curveS: [12, 26, 44, 62, 76, 88], zones: { 'Bomba CI': 96, 'Alarma Potter': 92, 'Rociadores Nave': 84, 'Hidrantes': 80 } },
-      'Schneider 260077': { targetPct: 48, planHours: 6400, curveS: [6, 14, 24, 34, 41, 48], zones: { 'M23 Rociadores': 52, 'M23 Alarma': 45, 'M24 Rociadores': 47, 'M24 Hidrantes': 42 } }
+      'Yokohama 250023': { targetPct: 88, planHours: 57171, curveS: [15, 32, 48, 65, 78, 88], zones: { 'MIXING - PCR': 100, 'RMS - Raw Material Storage': 100, 'PCR TBM False Ceiling': 97, 'In Rack Warehouse PCR': 93, 'PCR Warehouse': 98, 'Insulation': 94, 'FAS Plant': 96 } },
+      'Schneider 260077': { targetPct: 10, planHours: 4000, curveS: [0, 2, 4, 6, 8, 10], zones: { 'Edificio M23 - Rociadores': 10, 'Edificio M24 - Rociadores': 0, 'Cuarto de bombas': 0, 'Detección y alarma': 0 } }
     };
     const WORD_NUMS = { cero:0, uno:1, una:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12, quince:15, veinte:20 };
 
@@ -683,7 +703,7 @@
         if (dbP) return dbP;
         dbP = new Promise((res, rej) => {
           if (!('indexedDB' in window)) return rej(new Error('no idb'));
-          const r = indexedDB.open('alliance_wpr_media_v30', 1);
+          const r = indexedDB.open('alliance_wpr_media_v31', 1);
           r.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' }); };
           r.onsuccess = () => res(r.result);
           r.onerror = () => rej(r.error);
@@ -722,7 +742,7 @@
         'Yokohama 250023': ['Cesar Oswaldo Sanchez Madrigal', 'Juan Pérez', 'Carlos López'],
         'Schneider 260077': ['Cesar Oswaldo Sanchez Madrigal', 'Pedro Martínez', 'Luis Hernández']
       }),
-      pendingPhotoData: '',
+      pendingPhotos: [],
       cal1Data: '',
       cal2Data: '',
       charts: {}
@@ -839,6 +859,52 @@
       return { qty, zona: z ? (z[1].toLowerCase() === 'mixing' ? 'TBM' : z[1].toUpperCase()) : null, equipo: eq ? eq[1] : null, pend };
     }
 
+    function updateVoiceChecklist() {
+      const wrap = document.getElementById('voiceChecklist');
+      if (!wrap) return;
+      const nota = (document.getElementById('nota')?.value || '').trim();
+      const personas = Number(document.getElementById('personasAvance')?.value || 0);
+      const qty = Number(document.getElementById('unidades')?.value || 0);
+      const hrsZ = Number(document.getElementById('horasAvance')?.value || 0);
+      const hrsA = Number(document.getElementById('horasAsistencia')?.value || 0);
+      const eq = (document.getElementById('equipo')?.value || '').trim();
+      const trabajo = document.getElementById('tipoTrabajoBitacora')?.value || 'Normal';
+      const checks = [
+        { lbl: 'Personas', ok: personas > 0 || /\b\d+\s*personas?\b/i.test(nota) },
+        { lbl: 'Cant. / Unidad', ok: qty > 0 },
+        { lbl: 'Horas zona', ok: hrsZ > 0 },
+        { lbl: 'Hrs asist.', ok: hrsA > 0 },
+        { lbl: 'Equipo / ubic.', ok: eq.length > 0 },
+        { lbl: `Trabajo: ${trabajo}`, ok: true }
+      ];
+      wrap.innerHTML = checks.map(c =>
+        `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${c.ok ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-800 border-amber-300'}">${c.ok ? '✓' : '○'} ${c.lbl}</span>`
+      ).join('');
+    }
+
+    function renderPendingPhotos() {
+      const wrap = document.getElementById('fotoPreviewWrap');
+      const grid = document.getElementById('fotoPreviewGrid');
+      const lbl = document.getElementById('fotoCountLbl');
+      if (!wrap || !grid) return;
+      if (!state.pendingPhotos.length) {
+        wrap.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      if (lbl) lbl.textContent = `${state.pendingPhotos.length} foto(s) adjunta(s)`;
+      grid.innerHTML = state.pendingPhotos.map((src, idx) => `
+        <div class="relative bg-white rounded-lg border border-slate-300 p-1">
+          <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-24 object-cover rounded" />
+          <button type="button" data-rm-photo="${idx}" class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-alliance-red text-white text-[9px] font-bold shadow">✕</button>
+        </div>`).join('');
+      grid.querySelectorAll('[data-rm-photo]').forEach(b => b.onclick = () => {
+        state.pendingPhotos.splice(Number(b.dataset.rmPhoto), 1);
+        renderPendingPhotos();
+      });
+    }
+
     function applyVoice(text) {
       const p = parseVoice(text);
       if (p.zona) {
@@ -848,11 +914,7 @@
       }
       if (p.qty != null) document.getElementById('unidades').value = p.qty;
       if (p.equipo) document.getElementById('equipo').value = p.equipo;
-      document.getElementById('voiceChecklist').innerHTML = [
-        p.zona ? `Zona: ${p.zona}` : null,
-        p.qty != null ? `Cant: ${p.qty}` : null,
-        p.equipo ? `Equipo: ${p.equipo}` : null
-      ].filter(Boolean).map(x => `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-alliance-navy border border-blue-200 text-[10px] font-bold">${x}</span>`).join('');
+      updateVoiceChecklist();
 
       const box = document.getElementById('detectedTasksBox');
       const list = document.getElementById('detectedTasksList');
@@ -911,13 +973,15 @@
           if (tipo && tipo !== 'Todos' && r.tipo !== tipo) return false;
           if (from && r.fecha < from) return false;
           if (to && r.fecha > to) return false;
-          if (onlyPhoto && !r.photoId) return false;
+          if (onlyPhoto && !r.photoId && !(Array.isArray(r.photoIds) && r.photoIds.length)) return false;
           if (q && !`${r.zona} ${r.nota} ${r.equipo} ${r.tipo}`.toLowerCase().includes(q)) return false;
           return true;
         });
         const cards = await Promise.all(rows.map(async r => {
-          const photo = r.photoId ? await PhotoDB.get(r.photoId) : '';
-          return `<article class="print-card bg-white rounded-2xl p-3.5 border space-y-2"><div class="flex justify-between gap-2"><div><p class="text-xs font-extrabold text-alliance-navy">${r.proyecto} · ${r.zona}</p><p class="text-[10.5px] text-slate-500">${r.fecha} · ${r.tipo}</p></div><button type="button" data-del-rec="${r.id}" class="no-print px-2 py-1 rounded-lg bg-red-50 text-alliance-red border border-red-200 text-[10px] font-bold">Eliminar</button></div><p class="text-xs">${r.nota || '—'}</p><p class="text-[10.5px] text-slate-500">Cant: ${r.unidades} ${r.unidadTipo} · HrsZ: ${r.horasAvance} / HrsA: ${r.horasAsistencia}</p>${photo ? `<img src="${photo}" class="print-photo rounded-lg border" alt="Evidencia" />` : ''}</article>`;
+          const ids = Array.isArray(r.photoIds) && r.photoIds.length ? r.photoIds : (r.photoId ? [r.photoId] : []);
+          const photos = (await Promise.all(ids.map(id => PhotoDB.get(id)))).filter(Boolean);
+          const photoGrid = photos.length ? `<div class="grid ${photos.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">${photos.map((ph, i) => `<img src="${ph}" class="print-photo rounded-lg border" alt="Evidencia ${i + 1}" />`).join('')}</div>` : '';
+          return `<article class="print-card bg-white rounded-2xl p-3.5 border space-y-2"><div class="flex justify-between gap-2"><div><p class="text-xs font-extrabold text-alliance-navy">${r.proyecto} · ${r.zona}</p><p class="text-[10.5px] text-slate-500">${r.fecha} · ${r.tipo}${r.tipoTrabajo ? ' · ' + r.tipoTrabajo : ''}</p></div><button type="button" data-del-rec="${r.id}" class="no-print px-2 py-1 rounded-lg bg-red-50 text-alliance-red border border-red-200 text-[10px] font-bold">Eliminar</button></div><p class="text-xs">${r.nota || '—'}</p><p class="text-[10.5px] text-slate-500">Cant: ${r.unidades} ${r.unidadTipo} · Pers: ${r.personasAvance || 0} · HrsZ: ${r.horasAvance} / HrsA: ${r.horasAsistencia}${r.equipo ? ' · Equipo: ' + r.equipo : ''}</p>${photoGrid}</article>`;
         }));
         listEl.innerHTML = cards.join('') || '<div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border">Sin registros de obra.</div>';
         listEl.querySelectorAll('[data-del-rec]').forEach(b => b.onclick = () => openConfirmDelete(() => {
@@ -1015,9 +1079,11 @@
       }
       const fotosObraNuevas = [];
       for (const r of state.records.slice(0, 15)) {
-        if (!r.photoId) continue;
-        const dataUrl = await PhotoDB.get(r.photoId);
-        if (dataUrl) fotosObraNuevas.push({ id: r.photoId, fecha: r.fecha, proyecto: r.proyecto, dataUrl });
+        const ids = Array.isArray(r.photoIds) && r.photoIds.length ? r.photoIds : (r.photoId ? [r.photoId] : []);
+        for (const pid of ids) {
+          const dataUrl = await PhotoDB.get(pid);
+          if (dataUrl) fotosObraNuevas.push({ id: pid, fecha: r.fecha, proyecto: r.proyecto, dataUrl });
+        }
       }
       const fotosEHSNuevas = [];
       state.ehs.slice(0, 10).forEach(r => {
@@ -1073,6 +1139,7 @@
       syncTypeAccordion();
       syncPersonalEnObra();
       updateHoursDiff();
+      updateVoiceChecklist();
       updatePendingCounters();
       if (window.lucide) lucide.createIcons();
 
@@ -1116,7 +1183,11 @@
         toast('Registro rápido de lluvia/fuerza mayor (0 hrs).');
       };
       document.getElementById('btnAutoFillVoice').onclick = () => applyVoice(document.getElementById('nota').value);
-      document.getElementById('btnClearNota').onclick = () => { document.getElementById('nota').value = ''; document.getElementById('voiceChecklist').innerHTML = ''; };
+      document.getElementById('btnClearNota').onclick = () => { document.getElementById('nota').value = ''; updateVoiceChecklist(); };
+      ['nota', 'personasAvance', 'unidades', 'horasAvance', 'horasAsistencia', 'equipo', 'tipoTrabajoBitacora'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', updateVoiceChecklist);
+      });
       document.getElementById('btnVoice').onclick = () => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) return toast('Dictado no soportado.');
@@ -1127,12 +1198,16 @@
         rec.start();
       };
 
-      document.getElementById('btnFoto').onclick = () => document.getElementById('fotoInput').click();
-      document.getElementById('fotoInput').onchange = e => {
-        const f = e.target.files?.[0]; if (!f) return;
-        compressWithWatermark(f, url => { state.pendingPhotoData = url; document.getElementById('fotoPreviewImg').src = url; document.getElementById('fotoPreviewWrap').classList.remove('hidden'); });
+      const handleAddFotos = fileList => {
+        Array.from(fileList || []).forEach(f => {
+          compressWithWatermark(f, url => { state.pendingPhotos.push(url); renderPendingPhotos(); });
+        });
       };
-      document.getElementById('btnRemoveFoto').onclick = () => { state.pendingPhotoData = ''; document.getElementById('fotoPreviewWrap').classList.add('hidden'); };
+      document.getElementById('btnFotoCam').onclick = () => document.getElementById('fotoCamInput').click();
+      document.getElementById('fotoCamInput').onchange = e => { handleAddFotos(e.target.files); e.target.value = ''; };
+      document.getElementById('btnFoto').onclick = () => document.getElementById('fotoInput').click();
+      document.getElementById('fotoInput').onchange = e => { handleAddFotos(e.target.files); e.target.value = ''; };
+      document.getElementById('btnRemoveAllFotos').onclick = () => { state.pendingPhotos = []; renderPendingPhotos(); };
 
       document.getElementById('btnMatFacturaOCR').onclick = () => document.getElementById('matFacturaInput').click();
       document.getElementById('matFacturaInput').onchange = async e => {
@@ -1162,12 +1237,16 @@
           horasAsistencia: Number(document.getElementById('horasAsistencia').value || 0),
           horasTM: Number(document.getElementById('horasTM').value || 0),
           equipo: document.getElementById('equipo').value.trim(),
-          photoId: ''
+          tipoTrabajo: document.getElementById('tipoTrabajoBitacora').value,
+          photoId: '',
+          photoIds: []
         };
-        if (state.pendingPhotoData) {
-          rec.photoId = 'ph_' + Date.now();
-          await PhotoDB.put(rec.photoId, state.pendingPhotoData);
+        for (let i = 0; i < state.pendingPhotos.length; i++) {
+          const pid = `ph_${Date.now()}_${i}`;
+          await PhotoDB.put(pid, state.pendingPhotos[i]);
+          rec.photoIds.push(pid);
         }
+        if (rec.photoIds.length) rec.photoId = rec.photoIds[0];
         state.records.unshift(rec);
         saveJSON(KEYS.records, state.records);
         if (rec.tipo.includes('Recepción')) {
@@ -1179,8 +1258,8 @@
           if (txt) state.tasks.unshift({ id: 'tsk_' + Date.now() + Math.random(), scope: 'obra', proyecto: rec.proyecto, text: txt, done: false, archived: false });
         });
         saveJSON(KEYS.tasks, state.tasks);
-        state.pendingPhotoData = '';
-        document.getElementById('fotoPreviewWrap').classList.add('hidden');
+        state.pendingPhotos = [];
+        renderPendingPhotos();
         document.getElementById('detectedTasksBox').classList.add('hidden');
         syncPersonalEnObra(); updatePendingCounters();
         toast('Registro guardado.');
@@ -1201,7 +1280,12 @@
       };
       const exportTasks = (scope, wa) => {
         const rows = state.tasks.filter(t => !t.archived && !t.done && (!scope || t.scope === scope));
-        if (wa) navigator.clipboard?.writeText(rows.map(r => `• [${r.scope}] ${r.text}`).join('\n')).then(() => toast('Pendientes copiados para WA.'));
+        if (wa) {
+          const txt = rows.length ? `Pendientes ${scope ? scope.toUpperCase() : 'OBRA'} - Alliance:\n` + rows.map(r => `• [${r.scope.toUpperCase()}] ${r.text}`).join('\n') : 'Sin pendientes activos.';
+          navigator.clipboard?.writeText(txt).catch(() => {});
+          window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+          toast('Abriendo WhatsApp con pendientes...');
+        }
         else downloadFile('Scope,Proyecto,Pendiente\n' + rows.map(r => `"${r.scope}","${r.proyecto}","${r.text.replace(/"/g,'""')}"`).join('\n'), `Pendientes_${scope||'todos'}.csv`, 'text/csv');
       };
       document.getElementById('btnCapTasksWA').onclick = () => exportTasks('obra', true);
@@ -1209,8 +1293,16 @@
       document.getElementById('btnEhsTasksWA').onclick = () => exportTasks('ehs', true);
       document.getElementById('btnEhsTasksCSV').onclick = () => exportTasks('ehs', false);
 
-      document.getElementById('histSubTabObra').onclick = () => { state.histSubTab = 'obra'; renderHistorial(); };
-      document.getElementById('histSubTabEHS').onclick = () => { state.histSubTab = 'ehs'; renderHistorial(); };
+      const updateHistSubTabUI = () => {
+        const bObra = document.getElementById('histSubTabObra');
+        const bEhs = document.getElementById('histSubTabEHS');
+        const isObra = state.histSubTab === 'obra';
+        bObra.className = isObra ? 'py-2 rounded-xl text-xs font-extrabold bg-alliance-navy text-white transition-all' : 'py-2 rounded-xl text-xs font-bold text-slate-600 bg-transparent hover:bg-slate-100 transition-all';
+        bEhs.className = !isObra ? 'py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white transition-all' : 'py-2 rounded-xl text-xs font-bold text-emerald-800 bg-transparent hover:bg-emerald-50 transition-all';
+      };
+      document.getElementById('histSubTabObra').onclick = () => { state.histSubTab = 'obra'; updateHistSubTabUI(); renderHistorial(); };
+      document.getElementById('histSubTabEHS').onclick = () => { state.histSubTab = 'ehs'; updateHistSubTabUI(); renderHistorial(); };
+      updateHistSubTabUI();
       document.getElementById('histSearchForm').onsubmit = e => { e.preventDefault(); const tr = document.getElementById('histSearchTrace'); tr.textContent = `Criterio: "${document.getElementById('histSearch').value.trim()||'(todos)'}" · Origen: ${state.origin}`; tr.classList.remove('hidden'); renderHistorial(); };
       ['histFilterProy','histFilterTipo','histDateFrom','histDateTo','histOnlyPhoto'].forEach(id => document.getElementById(id).onchange = renderHistorial);
       document.getElementById('btnHistClearFilters').onclick = () => { ['histSearch','histDateFrom','histDateTo'].forEach(id => document.getElementById(id).value = ''); document.getElementById('histFilterProy').value = 'Todos'; document.getElementById('histFilterTipo').value = 'Todos'; document.getElementById('histOnlyPhoto').checked = false; renderHistorial(); };
