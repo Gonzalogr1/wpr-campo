@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#001B54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Alliance WPR Campo v2.5.4</title>
+  <title>Alliance WPR Campo v2.5.7</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -109,6 +109,15 @@
         <button type="button" id="btnNewCapture" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-bold flex items-center gap-1 transition-colors">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo
         </button>
+      </div>
+
+      <!-- Semáforo semanal en Supervisión (días L-S + número de semana) -->
+      <div id="supWeekTrafficBox" class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-slate-200/90 space-y-1.5">
+        <div class="flex items-center justify-between text-[10.5px] font-extrabold text-slate-700">
+          <span id="supWeekNumLbl">Semana —</span>
+          <span id="supWeekStatusLbl" class="text-[10px] font-bold text-slate-500">Semáforo de registro</span>
+        </div>
+        <div id="supWeekDaysGrid" class="grid grid-cols-6 gap-1.5"></div>
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
@@ -292,13 +301,16 @@
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1.5 flex-wrap">
             <span class="text-[10px] font-extrabold uppercase text-emerald-900">Lista de personal</span>
-            <div class="flex gap-1 flex-wrap">
+            <div class="flex gap-1.5 items-center">
               <input type="file" id="ehsBaseFileInput" accept=".csv,.txt,.json" class="hidden" />
               <input type="file" id="ehsFotoListaInput" accept="image/*" capture="environment" class="hidden" />
-              <button type="button" id="btnImportBaseRosterFile" class="px-2 py-1 rounded-lg bg-alliance-navy text-white text-[10px] font-bold">Subir base</button>
-              <button type="button" id="btnEhsFotoLista" class="px-2 py-1 rounded-lg bg-indigo-700 text-white text-[10px] font-bold">OCR Lista</button>
-              <button type="button" id="btnLoadBaseRoster" class="px-2 py-1 rounded-lg bg-slate-700 text-white text-[10px] font-bold">Ver lista</button>
-              <button type="button" id="btnAddRosterRow" class="px-2 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold">+</button>
+              <select id="selRosterAction" class="h-8 px-2 rounded-lg border border-emerald-300 bg-white text-[10.5px] font-bold text-emerald-950">
+                <option value="subir">Subir base (.csv/.txt/.json)</option>
+                <option value="ocr">OCR Lista (foto)</option>
+                <option value="ver">Ver lista guardada</option>
+                <option value="add">+ Agregar persona</option>
+              </select>
+              <button type="button" id="btnRunRosterAction" class="h-8 px-2.5 rounded-lg bg-alliance-navy text-white text-[10.5px] font-bold">Ir</button>
             </div>
           </div>
           <div id="ehsNominalWrap" class="hidden space-y-1.5">
@@ -313,8 +325,8 @@
         <!-- UN SOLO botón de Fotografías (múltiples, se integran al PDF Cliente) -->
         <div class="space-y-2">
           <input type="file" id="ehsFotosInput" accept="image/*" multiple class="hidden" />
-          <button type="button" id="btnEhsFotos" class="w-full h-11 rounded-xl border-2 border-dashed border-emerald-500/60 bg-emerald-50/40 text-emerald-950 text-xs font-bold flex items-center justify-center gap-2">
-            <i data-lucide="camera" class="w-4 h-4 text-emerald-700"></i> Fotografías (se integran al PDF Cliente)
+          <button type="button" id="btnEhsFotos" class="w-full h-11 rounded-xl border-2 border-dashed border-slate-400 bg-slate-100 hover:bg-slate-200/70 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="camera" class="w-4 h-4 text-slate-700"></i> Fotografías
           </button>
           <div id="ehsFotosPreviewWrap" class="hidden space-y-1.5 bg-slate-900/5 p-2 rounded-xl border border-slate-200">
             <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 px-1">
@@ -330,9 +342,12 @@
         <button type="button" id="btnGuardarEHS" class="w-full h-12 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold flex items-center justify-center gap-2">
           <i data-lucide="shield-plus" class="w-4 h-4"></i> Guardar en Seguridad
         </button>
-        <div id="ehsDailyCheckBox" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-600 space-y-1">
-          <div id="ehsSavedStatusLine" class="flex items-center gap-1.5">⏳ Sin registro guardado para la fecha seleccionada.</div>
-          <div id="ehsSavedDaysChips" class="flex flex-wrap gap-1 pt-0.5"></div>
+        <div id="ehsDailyCheckBox" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-[10.5px] font-extrabold text-slate-700">
+            <span id="ehsWeekNumLbl">Semana —</span>
+            <span id="ehsSavedStatusLine" class="text-[10px] font-bold text-slate-500">Semáforo de registro</span>
+          </div>
+          <div id="ehsSavedDaysChips" class="grid grid-cols-6 gap-1.5"></div>
         </div>
       </div>
     </section>
@@ -356,7 +371,7 @@
         </button>
         <div class="flex gap-1.5 items-center">
           <select id="ehsExportDateFilter" class="h-12 px-2.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-[11px] font-bold shrink-0">
-            <option value="ALL">Todos los días</option>
+            <option value="ALL">Semana completa</option>
           </select>
           <button type="button" id="btnExportEHSCSV" class="flex-1 h-12 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 px-2">
             <i data-lucide="users" class="w-4 h-4 shrink-0"></i> <span>Lista Asistencias (.csv)</span>
@@ -443,7 +458,7 @@
     </section>
 
     <footer class="pt-2 pb-1 text-center text-[10px] font-semibold text-slate-400 tracking-wide">
-      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.5.4 •
+      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.5.7 •
     </footer>
   </main>
 
@@ -451,7 +466,7 @@
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 pb-safe no-print">
     <div class="max-w-lg mx-auto grid grid-cols-3">
       <button type="button" data-tab="capturar" class="nav-btn flex flex-col items-center justify-center py-2.5 text-alliance-navy font-bold">
-        <i data-lucide="mic" class="w-5 h-5"></i><span class="text-[11px] mt-1">Capturar</span>
+        <i data-lucide="mic" class="w-5 h-5"></i><span class="text-[11px] mt-1">Supervisión</span>
       </button>
       <button type="button" data-tab="seguridad" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium">
         <i data-lucide="shield-check" class="w-5 h-5"></i><span class="text-[11px] mt-1">Seguridad</span>
@@ -473,31 +488,18 @@
     </div>
   </div>
 
-  <div id="adminPinModal" class="fixed inset-0 z-[70] bg-black/60 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3">
-      <h3 class="text-sm font-extrabold text-alliance-navy text-center uppercase">PIN Supervisor</h3>
-      <input type="password" id="adminPinInput" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full h-11 px-3 rounded-xl border bg-slate-50 text-center text-lg font-extrabold tracking-widest" />
-      <p id="adminPinError" class="hidden text-[11px] font-bold text-alliance-red text-center">PIN incorrecto.</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="adminPinCancel" class="h-10 rounded-xl border text-xs font-bold">Cancelar</button>
-        <button type="button" id="adminPinOk" class="h-10 rounded-xl bg-alliance-navy text-white text-xs font-extrabold">Entrar</button>
-      </div>
-    </div>
-  </div>
-
   <script>
   (() => {
     'use strict';
-    const APP_VERSION = 'v2.5.4';
-    const ADMIN_PIN = '9064';
+    const APP_VERSION = 'v2.5.7';
     const KEYS = {
-      records: 'alliance_wpr_records_v54',
-      ehs: 'alliance_wpr_ehs_v54',
-      materials: 'alliance_wpr_materials_v54',
-      projects: 'alliance_wpr_projects_v54',
-      rosters: 'alliance_wpr_rosters_v54',
-      cloudUrl: 'alliance_wpr_cloud_url_v54',
-      autoCloud: 'alliance_wpr_auto_cloud_v54'
+      records: 'alliance_wpr_records_v57',
+      ehs: 'alliance_wpr_ehs_v57',
+      materials: 'alliance_wpr_materials_v57',
+      projects: 'alliance_wpr_projects_v57',
+      rosters: 'alliance_wpr_rosters_v57',
+      cloudUrl: 'alliance_wpr_cloud_url_v57',
+      autoCloud: 'alliance_wpr_auto_cloud_v57'
     };
 
     const DEFAULT_PROJECTS = [
@@ -523,7 +525,7 @@
         if (dbP) return dbP;
         dbP = new Promise((res, rej) => {
           if (!('indexedDB' in window)) return rej(new Error('no idb'));
-          const r = indexedDB.open('alliance_wpr_media_v54', 1);
+          const r = indexedDB.open('alliance_wpr_media_v57', 1);
           r.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' }); };
           r.onsuccess = () => res(r.result);
           r.onerror = () => rej(r.error);
@@ -637,27 +639,94 @@
       document.getElementById('kpiHrsAcum').textContent = state.records.reduce((a, r) => a + Number(r.horasAvance || 0), 0).toFixed(0);
       document.getElementById('kpiPersHoy').textContent = count;
       updateEhsDailyCheck();
+      updateSupWeekTraffic();
+    }
+
+    function getISOWeekNumber(dateObj) {
+      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function updateSupWeekTraffic() {
+      const lbl = document.getElementById('supWeekNumLbl');
+      const st = document.getElementById('supWeekStatusLbl');
+      const grid = document.getElementById('supWeekDaysGrid');
+      if (!lbl || !st || !grid) return;
+
+      const proy = document.getElementById('proyecto').value;
+      const fechaStr = document.getElementById('fecha').value || new Date().toISOString().slice(0, 10);
+      const ref = new Date(fechaStr + 'T12:00:00');
+      const weekNum = getISOWeekNumber(ref);
+      lbl.textContent = `Semana ${weekNum}`;
+
+      // Calcular lunes de esa semana (L-S)
+      const dayOfWeek = ref.getDay(); // 0=Dom, 1=Lun...
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(ref);
+      monday.setDate(ref.getDate() + diffToMon);
+
+      const registeredSet = new Set(state.records.filter(r => r.proyecto === proy).map(r => r.fecha));
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      let missingCount = 0;
+
+      grid.innerHTML = dayNames.map((name, idx) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + idx);
+        const iso = d.toISOString().slice(0, 10);
+        const ok = registeredSet.has(iso);
+        if (!ok) missingCount++;
+        return `<div class="py-1.5 rounded-lg border text-center text-[10.5px] font-extrabold ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-red-50 border-red-300 text-alliance-red'}">${ok ? '●' : '○'} ${name}</div>`;
+      }).join('');
+
+      if (missingCount === 0) {
+        st.textContent = 'Completo';
+        st.className = 'text-[10px] font-extrabold text-emerald-700';
+      } else {
+        st.textContent = `Faltan ${missingCount} día(s)`;
+        st.className = 'text-[10px] font-extrabold text-alliance-red';
+      }
     }
 
     function updateEhsDailyCheck() {
-      const box = document.getElementById('ehsDailyCheckBox');
-      const line = document.getElementById('ehsSavedStatusLine');
-      const chips = document.getElementById('ehsSavedDaysChips');
-      if (!box || !line || !chips) return;
+      const lbl = document.getElementById('ehsWeekNumLbl');
+      const st = document.getElementById('ehsSavedStatusLine');
+      const grid = document.getElementById('ehsSavedDaysChips');
+      if (!lbl || !st || !grid) return;
+
       const proy = document.getElementById('ehsProyecto').value;
-      const fecha = document.getElementById('ehsFecha').value;
-      const proyRows = state.ehs.filter(r => r.proyecto === proy);
-      const dayRows = proyRows.filter(r => r.fecha === fecha);
-      if (dayRows.length) {
-        const last = dayRows[0];
-        box.className = 'rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-900 space-y-1';
-        line.innerHTML = `✅ Guardado el ${fecha} (${last.asistentes} asist. / ${last.faltas} faltas · ${dayRows.length} reg.)`;
+      const fechaStr = document.getElementById('ehsFecha').value || new Date().toISOString().slice(0, 10);
+      const ref = new Date(fechaStr + 'T12:00:00');
+      const weekNum = getISOWeekNumber(ref);
+      lbl.textContent = `Semana ${weekNum}`;
+
+      const dayOfWeek = ref.getDay(); // 0=Dom, 1=Lun...
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(ref);
+      monday.setDate(ref.getDate() + diffToMon);
+
+      const registeredSet = new Set(state.ehs.filter(r => r.proyecto === proy).map(r => r.fecha));
+      const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      let missingCount = 0;
+
+      grid.innerHTML = dayNames.map((name, idx) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + idx);
+        const iso = d.toISOString().slice(0, 10);
+        const ok = registeredSet.has(iso);
+        if (!ok) missingCount++;
+        return `<div class="py-1.5 rounded-lg border text-center text-[10.5px] font-extrabold ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-red-50 border-red-300 text-alliance-red'}">${ok ? '●' : '○'} ${name}</div>`;
+      }).join('');
+
+      if (missingCount === 0) {
+        st.textContent = 'Completo';
+        st.className = 'text-[10px] font-extrabold text-emerald-700';
       } else {
-        box.className = 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 space-y-1';
-        line.innerHTML = `⏳ Sin registro guardado para ${fecha}`;
+        st.textContent = `Faltan ${missingCount} día(s)`;
+        st.className = 'text-[10px] font-extrabold text-alliance-red';
       }
-      const uniqueDays = [...new Set(proyRows.map(r => r.fecha))].sort().reverse().slice(0, 7);
-      chips.innerHTML = uniqueDays.map(d => `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-white border border-emerald-300 text-emerald-800">✓ ${d}</span>`).join('');
     }
 
     function parseVoice(text = '') {
@@ -935,7 +1004,7 @@
       const prev = sel.value || 'ALL';
       const proy = document.getElementById('ehsProyecto')?.value || document.getElementById('proyecto')?.value;
       const days = [...new Set(state.ehs.filter(r => !proy || r.proyecto === proy).map(r => r.fecha))].sort().reverse();
-      sel.innerHTML = '<option value="ALL">Todos los días</option>' + days.map(d => `<option value="${d}">${d}</option>`).join('');
+      sel.innerHTML = '<option value="ALL">Semana completa (todos)</option>' + (days.length ? days.map(d => `<option value="${d}">Solo ${d}</option>`).join('') : '<option value="NONE" disabled>Sin fechas aún</option>');
       if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
     }
 
@@ -1092,7 +1161,7 @@
         syncEhsPillsUI();
       });
 
-      // Rol SUP / EHS
+      // Rol SUP / EHS (cambio libre, sin contraseña)
       document.getElementById('btnRoleSwitch').onclick = () => {
         if (state.role === 'SUP') {
           state.role = 'EHS';
@@ -1100,20 +1169,11 @@
           document.getElementById('ehsReadOnlyBanner').classList.remove('hidden');
           toast('Modo EHS activo.');
         } else {
-          document.getElementById('adminPinModal').classList.replace('hidden', 'flex');
-          document.getElementById('adminPinInput').value = '';
-          document.getElementById('adminPinError').classList.add('hidden');
-        }
-      };
-      document.getElementById('adminPinCancel').onclick = () => document.getElementById('adminPinModal').classList.replace('flex', 'hidden');
-      document.getElementById('adminPinOk').onclick = () => {
-        if (document.getElementById('adminPinInput').value === ADMIN_PIN) {
           state.role = 'SUP';
           document.getElementById('roleBadgeLabel').textContent = 'SUP';
           document.getElementById('ehsReadOnlyBanner').classList.add('hidden');
-          document.getElementById('adminPinModal').classList.replace('flex', 'hidden');
           toast('Modo Supervisor activo.');
-        } else document.getElementById('adminPinError').classList.remove('hidden');
+        }
       };
 
       // Dictado continuo con borde rojo interactivo
@@ -1252,8 +1312,14 @@
         const upd = () => { const all = l.querySelectorAll('.r-check').length; const ok = l.querySelectorAll('.r-check:checked').length; document.getElementById('rosterDiffLbl').textContent = `Asistentes: ${ok} · Faltistas: ${Math.max(0, all - ok)}`; };
         l.querySelectorAll('.r-check').forEach(c => c.onchange = upd); upd();
       };
-      document.getElementById('btnLoadBaseRoster').onclick = () => renderRoster(state.rosters[document.getElementById('ehsProyecto').value] || []);
-      document.getElementById('btnAddRosterRow').onclick = () => renderRoster([...Array.from(document.querySelectorAll('#ehsNominalList .r-name')).map(i => i.value), '']);
+      const runRosterAction = () => {
+        const act = document.getElementById('selRosterAction').value;
+        if (act === 'subir') document.getElementById('ehsBaseFileInput').click();
+        else if (act === 'ocr') document.getElementById('ehsFotoListaInput').click();
+        else if (act === 'ver') renderRoster(state.rosters[document.getElementById('ehsProyecto').value] || []);
+        else if (act === 'add') renderRoster([...Array.from(document.querySelectorAll('#ehsNominalList .r-name')).map(i => i.value), '']);
+      };
+      document.getElementById('btnRunRosterAction').onclick = runRosterAction;
       document.getElementById('btnConfirmRoster').onclick = () => {
         const rows = Array.from(document.querySelectorAll('#ehsNominalList > div'));
         const detail = rows.map(r => ({
@@ -1270,7 +1336,6 @@
         document.getElementById('ehsNominalList').innerHTML = ''; document.getElementById('ehsNominalWrap').classList.add('hidden');
         syncKPIs(); toast(`Lista confirmada: ${ok} asist., ${falt} faltas.`);
       };
-      document.getElementById('btnImportBaseRosterFile').onclick = () => document.getElementById('ehsBaseFileInput').click();
       document.getElementById('ehsBaseFileInput').onchange = e => {
         const f = e.target.files?.[0]; if (!f) return;
         const r = new FileReader();
@@ -1294,7 +1359,6 @@
         };
         r.readAsText(f); e.target.value = '';
       };
-      document.getElementById('btnEhsFotoLista').onclick = () => document.getElementById('ehsFotoListaInput').click();
       document.getElementById('ehsFotoListaInput').onchange = async e => {
         const f = e.target.files?.[0]; if (!f || !window.Tesseract) return;
         toast('Leyendo lista con OCR...');
