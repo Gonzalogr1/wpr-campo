@@ -6,13 +6,12 @@
   <meta name="theme-color" content="#001B54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Alliance WPR Campo v2.4.33</title>
+  <title>Alliance WPR Campo v2.5.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     tailwind.config = {
@@ -28,9 +27,7 @@
               slate: '#334155',
             }
           },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
         }
       }
     };
@@ -43,6 +40,8 @@
     #geminiOutput { user-select: text !important; -webkit-user-select: text !important; pointer-events: auto !important; }
     .print-photo { max-width: 100%; max-height: 240px; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto; }
     #printObraLogoHeader { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
     @media print {
       body { background-color: #ffffff !important; }
       header, nav, .no-print { display: none !important; }
@@ -56,9 +55,9 @@
 
   <!-- TOP HEADER -->
   <header class="bg-white text-alliance-navy sticky top-0 z-30 shadow-sm border-b-2 border-alliance-red no-print">
-    <div class="max-w-lg mx-auto px-3.5 py-2.5 flex items-center justify-center relative">
+    <div class="max-w-lg mx-auto px-3.5 py-2 flex items-center justify-center relative">
       <div id="headerLogoBox" class="flex flex-col items-center justify-center w-full max-w-full">
-        <svg id="defaultLogoSvg" class="hidden" viewBox="-28 0 456 208" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 54px; max-width: 280px; overflow: visible;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alliance Specialized Systems Fire Protection & Security">
+        <svg id="defaultLogoSvg" class="hidden" viewBox="-28 0 456 208" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 50px; max-width: 260px; overflow: visible;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alliance Specialized Systems Fire Protection & Security">
           <polygon points="188,16 212,16 172,110 148,110" fill="#001B54" />
           <polygon points="212,16 252,110 228,110 200,44" fill="#B81D3A" />
           <text x="200" y="152" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="400" letter-spacing="0.2">
@@ -68,7 +67,7 @@
             FIRE PROTECTION &amp; SECURITY
           </text>
         </svg>
-        <img id="customLogoImg" src="assets/logo-alliance.svg" alt="Logo Alliance Specialized Systems" style="width: auto; height: 54px; max-width: 72%; object-fit: contain;" onerror="this.classList.add('hidden');document.getElementById('defaultLogoSvg')?.classList.remove('hidden');" />
+        <img id="customLogoImg" src="assets/logo-alliance.svg" alt="Logo Alliance Specialized Systems" style="width: auto; height: 50px; max-width: 72%; object-fit: contain;" onerror="this.classList.add('hidden');document.getElementById('defaultLogoSvg')?.classList.remove('hidden');" />
       </div>
       <button type="button" id="btnRoleSwitch" class="absolute right-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-[10px] font-extrabold border border-slate-300 bg-slate-50 text-alliance-navy hover:bg-slate-100 flex items-center gap-1 no-print" title="Cambiar rol (Supervisor / Segurista)">
         <i data-lucide="user-check" class="w-3 h-3 text-alliance-red"></i>
@@ -76,7 +75,7 @@
       </button>
     </div>
     <div id="ehsReadOnlyBanner" class="hidden bg-amber-50 border-t border-amber-200 px-3 py-1 text-center text-[10px] font-bold text-amber-900 no-print">
-      Modo Segurista (EHS): solo lectura en Captura. Puedes modificar Seguridad, Semáforo y Exportar.
+      Modo Segurista (EHS): solo lectura en Capturar. Puedes modificar Seguridad y WPR.
     </div>
   </header>
 
@@ -84,9 +83,9 @@
   <input type="file" id="importNewProyectoJSONInput" accept=".json" class="hidden" />
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full shadow-lg text-xs font-semibold text-white bg-alliance-navy transition-all max-w-[90vw] text-center border border-slate-700"></div>
 
-  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 pt-4 pb-28 space-y-3.5">
+  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 pt-3.5 pb-28 space-y-3.5">
     <div id="printObraLogoHeader">
-      <svg viewBox="-28 0 456 208" style="height:48px;width:auto;" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="-28 0 456 208" style="height:46px;width:auto;" xmlns="http://www.w3.org/2000/svg">
         <polygon points="188,16 212,16 172,110 148,110" fill="#001B54" />
         <polygon points="212,16 252,110 228,110 200,44" fill="#B81D3A" />
         <text x="200" y="152" text-anchor="middle" font-family="Georgia,serif" font-size="32"><tspan fill="#001B54">Alliance </tspan><tspan fill="#B81D3A">Specialized </tspan><tspan fill="#001B54">Systems</tspan></text>
@@ -98,290 +97,205 @@
       </div>
     </div>
 
-    <!-- Recordatorio de corte semanal -->
-    <div id="fridayCutoffBanner" class="hidden rounded-2xl p-3 border border-amber-300 bg-amber-50 text-amber-950 text-xs flex items-start justify-between gap-2 shadow-sm no-print">
-      <div class="space-y-1">
-        <p class="font-extrabold flex items-center gap-1.5 text-amber-900">
-          <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i> Recordatorio de corte semanal (Viernes)
-        </p>
-        <p class="text-[11px] leading-snug text-amber-900/90">Hoy inicia la nueva semana de reporte (Vie → Jue). Verifica cuadre de horas y respaldo en Drive.</p>
-      </div>
-      <button type="button" id="btnDismissFridayBanner" class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-bold text-amber-900">Ocultar</button>
-    </div>
-
     <!-- ==================== TAB 1: CAPTURAR ==================== -->
-    <section id="tab-capturar" class="space-y-3.5">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h1 class="text-xs font-extrabold uppercase tracking-wider text-alliance-navy flex items-center gap-1.5">
-            <i data-lucide="clipboard-list" class="w-4 h-4 text-alliance-red"></i> Datos del registro
-          </h1>
-          <div class="flex items-center gap-1.5">
-            <span id="hdrWeekBadge" class="text-[10px] font-bold bg-slate-100 text-alliance-navy px-2.5 py-0.5 rounded-full">Vie-Jue · 0 reg.</span>
-            <span id="hdrPersonalEnObra" class="text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">Personal en obra: 0</span>
+    <section id="tab-capturar" class="space-y-3">
+      <!-- Resumen superior del día (estilo sobrio / moderno) -->
+      <div class="bg-white text-slate-700 rounded-2xl px-4 py-2.5 shadow-sm border border-slate-200/90 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-[11px] font-semibold">
+          <span id="hdrWeekBadge" class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">0 reg.</span>
+          <span class="text-slate-300">|</span>
+          <span id="hdrPersonalEnObra" class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-bold">Personal: 0</span>
+        </div>
+        <button type="button" id="btnNewCapture" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-bold flex items-center gap-1 transition-colors">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <!-- Proyecto, Fecha, Zona -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="proyecto" class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Proyecto</label>
+            <select id="proyecto" class="w-full h-11 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-alliance-navy"></select>
+          </div>
+          <div>
+            <label for="fecha" class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Fecha</label>
+            <input type="date" id="fecha" class="w-full h-11 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="proyecto" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Proyecto / Obra</label>
-            <select id="proyecto" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-alliance-navy"></select>
-          </div>
-          <div>
-            <label for="fecha" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Fecha</label>
-            <input type="date" id="fecha" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold" />
-          </div>
+        <div>
+          <label for="zona" class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Zona / Área</label>
+          <select id="zona" class="w-full h-11 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"></select>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="tipo" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tipo de registro</label>
-            <select id="tipo" class="w-full h-11 px-2.5 rounded-xl border-2 border-alliance-navy bg-alliance-navy text-white text-xs font-extrabold shadow-sm transition-colors">
-              <option value="Avance con foto">Avance con foto</option>
-              <option value="Indirecto / Equipo en renta">Indirecto / Equipo en renta</option>
-              <option value="Incidencia / Pendiente">Incidencia / Pendiente</option>
-              <option value="Cambio de alcance / Adicional">Cambio de alcance / Adicional</option>
-              <option value="Tiempo muerto">Tiempo muerto</option>
-              <option value="Clima / Fuerza mayor">Clima / Fuerza mayor</option>
-              <option value="Recepción de material / Factura">Recepción de material / Factura</option>
-            </select>
+        <!-- Botones de modo interactivos (reemplazan el desplegable pesado) -->
+        <div class="space-y-1">
+          <span class="block text-[10px] font-bold uppercase text-slate-500">Tipo de registro</span>
+          <div id="tipoPills" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-tipo="Avance con foto" class="tipo-pill h-10 rounded-xl text-[11px] font-extrabold border-2 border-alliance-navy bg-alliance-navy text-white transition-all">Avance</button>
+            <button type="button" data-tipo="Incidencia / Pendiente" class="tipo-pill h-10 rounded-xl text-[11px] font-bold border border-slate-300 bg-slate-50 text-slate-700 transition-all">Incidencia</button>
+            <button type="button" data-tipo="Tiempo muerto" class="tipo-pill h-10 rounded-xl text-[11px] font-bold border border-slate-300 bg-slate-50 text-slate-700 transition-all">Tiempo muerto</button>
+            <button type="button" data-tipo="Recepción de material / Factura" class="tipo-pill h-10 rounded-xl text-[11px] font-bold border border-slate-300 bg-slate-50 text-slate-700 transition-all">Material / Factura</button>
           </div>
-          <div>
-            <label for="zona" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Zona / Área</label>
-            <select id="zona" class="w-full h-11 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"></select>
-          </div>
+          <input type="hidden" id="tipo" value="Avance con foto" />
         </div>
 
-        <!-- Dictado por voz -->
+        <!-- Dictado continuo en zona cómoda -->
         <div class="space-y-2 pt-1">
-          <button type="button" id="btnVoice" class="w-full py-3 px-4 rounded-2xl bg-alliance-red hover:bg-alliance-redDark text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md">
-            <i data-lucide="mic" class="w-4 h-4"></i> <span id="btnVoiceLabel">Dictar por voz (es-MX)</span>
+          <button type="button" id="btnVoice" class="w-full h-12 rounded-2xl bg-alliance-red hover:bg-alliance-redDark text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md">
+            <i data-lucide="mic" class="w-5 h-5"></i> <span id="btnVoiceLabel">Dictar por voz (es-MX)</span>
           </button>
-          <button type="button" id="btnQuickClima" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold flex items-center justify-center gap-2">
-            <i data-lucide="cloud-rain" class="w-4 h-4 text-sky-600"></i> Registrar día de lluvia / fuerza mayor (0 hrs)
-          </button>
-          <textarea id="nota" rows="3" placeholder="Ej. 4 personas instalaron 18 rociadores en TBM con genie en 32 horas, trabajo normal. Pendiente revisar fuga en eje 4." class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 text-sm resize-none"></textarea>
+          <textarea id="nota" rows="3" placeholder="Ej. 4 personas instalaron 18 rociadores en TBM con genie en 32 horas, trabajo normal." class="w-full p-3 rounded-xl border-2 border-slate-300 bg-slate-50 text-sm resize-none transition-colors"></textarea>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnAutoFillVoice" class="h-9 px-3 rounded-xl bg-alliance-navy/10 text-alliance-navy text-xs font-bold flex items-center justify-center gap-1.5">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Auto-llenar desde texto
+            <button type="button" id="btnAutoFillVoice" class="h-10 px-3 rounded-xl bg-alliance-navy/10 text-alliance-navy text-xs font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Auto-llenar
             </button>
-            <button type="button" id="btnClearNota" class="h-9 px-3 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5">
-              <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Limpiar texto
+            <button type="button" id="btnClearNota" class="h-10 px-3 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Limpiar
             </button>
           </div>
-          </div>
-          <div class="pt-1 space-y-1">
-            <p class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Checklist del dictado (en vivo):</p>
-            <div id="voiceChecklist" class="flex flex-wrap gap-1.5"></div>
-          </div>
+          <div id="voiceChecklist" class="flex flex-wrap gap-1.5 pt-0.5"></div>
         </div>
 
-        <!-- Campos: Avance con foto -->
-        <div id="fields-avance" class="space-y-2.5 pt-2.5 border-t border-slate-100">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-alliance-navy">Cantidad / Unidad y Horas</p>
-          <div class="grid grid-cols-5 gap-2">
-            <input type="number" id="unidades" min="0" step="any" placeholder="Ej. 18" class="col-span-2 w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" />
-            <select id="unidadTipo" class="col-span-3 w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold">
+        <!-- Cuadrícula compacta de horas y cantidades -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-4 gap-1.5">
+            <div><label class="block text-[9.5px] font-bold text-slate-500 mb-0.5">Pers.</label><input type="number" id="personasAvance" min="0" placeholder="4" class="w-full h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-center" /></div>
+            <div><label class="block text-[9.5px] font-bold text-slate-500 mb-0.5">Cant.</label><input type="number" id="unidades" min="0" step="any" placeholder="18" class="w-full h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-center" /></div>
+            <div><label class="block text-[9.5px] font-bold text-slate-500 mb-0.5">Hrs zona</label><input type="number" id="horasAvance" min="0" step="0.5" placeholder="32" class="w-full h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-center" /></div>
+            <div><label class="block text-[9.5px] font-bold text-slate-500 mb-0.5">Hrs asist.</label><input type="number" id="horasAsistencia" min="0" step="0.5" placeholder="32" class="w-full h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-center" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="unidadTipo" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-semibold">
               <option value="Rociadores">Rociadores</option><option value="Metros">Metros</option><option value="Dispositivos">Dispositivos</option><option value="Hidrantes">Hidrantes</option><option value="Piezas">Piezas</option><option value="Otro">Otro</option>
             </select>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Personas</label><input type="number" id="personasAvance" min="0" placeholder="Ej. 4" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" /></div>
-            <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Horas zona</label><input type="number" id="horasAvance" min="0" step="0.5" placeholder="Ej. 32" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" /></div>
-            <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Hrs asist.</label><input type="number" id="horasAsistencia" min="0" step="0.5" placeholder="Ej. 32" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" /></div>
-          </div>
-          <div class="flex items-center justify-between text-[10.5px] font-bold px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span>Cuadre semanal:</span><span id="diffHoursLbl" class="text-emerald-700">Diferencia de horas = 0</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <input type="text" id="equipo" placeholder="Equipo (Genie, JLG, andamio...)" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-            <select id="tipoTrabajoBitacora" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option value="Normal">Normal</option><option value="Retrabajo">Retrabajo</option></select>
+            <input type="text" id="equipo" placeholder="Equipo (Genie...)" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-[11px]" />
+            <select id="tipoTrabajoBitacora" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-semibold"><option value="Normal">Normal</option><option value="Retrabajo">Retrabajo</option></select>
           </div>
         </div>
 
-        <!-- Campos: Indirecto -->
-        <div id="fields-indirecto" class="hidden space-y-2 pt-2.5 border-t border-slate-100">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-alliance-navy">Control de Indirectos / Renta</p>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="categoriaRenta" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option>Costos indirectos</option><option>Equipo de elevación</option></select>
-            <select id="movimientoRenta" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option>Entrada</option><option>Salida / Baja</option><option>En sitio</option></select>
-          </div>
-          <input type="date" id="fechaMovimiento" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
+        <!-- Campos adicionales dinámicos -->
+        <div id="fields-incidencia" class="hidden pt-2 border-t border-slate-100">
+          <label class="flex items-center gap-2 text-[10.5px] font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-2.5 py-2 cursor-pointer">
+            <input type="checkbox" id="chkCFR216" class="w-4 h-4 accent-indigo-700" />
+            <span>Fuera de alcance — Requiere CFR216-2.0 (NO ejecutar sin aprobación)</span>
+          </label>
         </div>
-
-        <!-- Campos: Incidencia -->
-        <div id="fields-incidencia" class="hidden space-y-2 pt-2.5 border-t border-slate-100">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-alliance-red">Incidencia / Pendiente</p>
-          <input type="text" id="responsable" placeholder="Responsable" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-          <input type="text" id="planAccion" placeholder="Plan de acción / solución" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-          <div class="grid grid-cols-2 gap-2">
-            <input type="date" id="fechaCompromiso" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-            <select id="estatusIncidencia" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option>Abierta</option><option>Cerrada</option></select>
-          </div>
-        </div>
-
-        <!-- Campos: Cambio de alcance -->
-        <div id="fields-cambio" class="hidden space-y-2 pt-2.5 border-t border-slate-100">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">Cambio de Alcance / Adicional</p>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="estatusCambio" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option>En revisión</option><option>Autorizado</option><option>Rechazado</option></select>
-            <input type="number" id="horasCambio" min="0" step="0.5" placeholder="Impacto horas" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" />
-          </div>
-          <input type="text" id="autorizaCambio" placeholder="Quién autoriza" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-        </div>
-
-        <!-- Campos: Recepción de material / Factura (OCR) -->
-        <div id="fields-material" class="hidden space-y-2.5 pt-2.5 border-t border-slate-100">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-alliance-navy">Recepción de Material y Factura (OCR)</p>
-          <div class="grid grid-cols-2 gap-2">
-            <input type="text" id="matProveedor" placeholder="Proveedor" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold" />
-            <input type="text" id="matOC" placeholder="O.C. / PO" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono" />
-            <input type="text" id="matFactura" placeholder="No. Factura / Folio" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono" />
-            <select id="matEstatus" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option>Completa</option><option>Parcial</option><option>Por validar</option></select>
-          </div>
-          <textarea id="matDescripcion" rows="2" placeholder="Material que llegó..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs resize-none"></textarea>
-          <input type="file" id="matFacturaInput" accept="image/*" capture="environment" class="hidden" />
-          <button type="button" id="btnMatFacturaOCR" class="w-full h-10 rounded-xl border border-dashed border-indigo-400 bg-indigo-50 text-indigo-900 text-xs font-bold">Foto factura (OCR)</button>
-          <p id="matOcrStatus" class="hidden text-[10px] font-semibold text-indigo-800"></p>
-        </div>
-
-        <!-- Campos: Tiempo muerto -->
-        <div id="fields-tm" class="hidden grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100">
+        <div id="fields-tm" class="hidden grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
           <input type="number" id="personasTM" min="0" placeholder="Personas afectadas" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" />
-          <input type="number" id="horasTM" min="0" step="0.5" placeholder="Horas perdidas / pers." class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" />
-          <select id="bitacoraFirmada" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option value="No">Bitácora firmada: No</option><option value="Sí">Bitácora firmada: Sí</option></select>
-          <input type="text" id="motivoTM" placeholder="Motivo" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
+          <input type="number" id="horasTM" min="0" step="0.5" placeholder="Hrs perdidas / pers." class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold" />
+        </div>
+        <div id="fields-material" class="hidden space-y-2 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-3 gap-1.5">
+            <input type="text" id="matProveedor" placeholder="Proveedor" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
+            <input type="text" id="matOC" placeholder="O.C." class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono" />
+            <input type="text" id="matFactura" placeholder="Factura" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono" />
+          </div>
+          <label class="flex items-center gap-2 text-[10.5px] font-bold text-alliance-red bg-red-50 border border-red-200 rounded-xl px-2.5 py-2 cursor-pointer">
+            <input type="checkbox" id="chkPNC" class="w-4 h-4 accent-alliance-red" />
+            <span>Producto No Conforme — Levantar SFR311 hoy (QPR21-2.0)</span>
+          </label>
         </div>
 
-        <!-- Fotografía (marca de agua, sin trazo táctil accidental) -->
-        <div class="pt-2.5 border-t border-slate-100 space-y-2">
+        <!-- Fotos múltiples -->
+        <div class="pt-2 border-t border-slate-100 space-y-2">
           <input type="file" id="fotoInput" accept="image/*" multiple class="hidden" />
           <input type="file" id="fotoCamInput" accept="image/*" capture="environment" class="hidden" />
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnFotoCam" class="h-11 rounded-xl border-2 border-dashed border-alliance-navy/50 text-alliance-navy text-[11px] font-bold flex items-center justify-center gap-1.5 bg-blue-50/40">
-              <i data-lucide="camera" class="w-4 h-4 text-alliance-red"></i>
-              <span>Tomar foto</span>
+            <button type="button" id="btnFotoCam" class="h-11 rounded-xl border-2 border-dashed border-alliance-navy/40 text-alliance-navy text-xs font-bold flex items-center justify-center gap-1.5 bg-blue-50/40">
+              <i data-lucide="camera" class="w-4 h-4 text-alliance-red"></i> Tomar foto
             </button>
-            <button type="button" id="btnFoto" class="h-11 rounded-xl border-2 border-dashed border-slate-300 text-alliance-navy text-[11px] font-bold flex items-center justify-center gap-1.5 bg-slate-50">
-              <i data-lucide="images" class="w-4 h-4 text-alliance-navy"></i>
-              <span>Subir varias</span>
+            <button type="button" id="btnFoto" class="h-11 rounded-xl border-2 border-dashed border-slate-300 text-alliance-navy text-xs font-bold flex items-center justify-center gap-1.5 bg-slate-50">
+              <i data-lucide="images" class="w-4 h-4"></i> Subir varias
             </button>
           </div>
-          <div id="fotoPreviewWrap" class="hidden space-y-2 bg-slate-900/5 p-2 rounded-xl border border-slate-200">
+          <div id="fotoPreviewWrap" class="hidden space-y-1.5 bg-slate-900/5 p-2 rounded-xl border border-slate-200">
             <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 px-1">
-              <span id="fotoCountLbl">0 foto(s) adjunta(s)</span>
+              <span id="fotoCountLbl">0 foto(s)</span>
               <button type="button" id="btnRemoveAllFotos" class="text-alliance-red underline">Quitar todas</button>
             </div>
             <div id="fotoPreviewGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
         </div>
 
-        <button type="button" id="btnGuardar" class="w-full h-12 rounded-xl bg-alliance-navy hover:bg-alliance-navyLight text-white text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+        <button type="button" id="btnGuardar" class="w-full h-12 rounded-2xl bg-alliance-navy hover:bg-alliance-navyLight text-white text-sm font-extrabold shadow-sm flex items-center justify-center gap-2">
           <i data-lucide="save" class="w-4 h-4"></i> Guardar registro
         </button>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: HISTORIAL ==================== -->
-    <section id="tab-historial" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5 no-print">
-        <button type="button" id="histSubTabObra" class="py-2 rounded-xl text-xs font-extrabold bg-alliance-navy text-white">Obra (SUP)</button>
-        <button type="button" id="histSubTabEHS" class="py-2 rounded-xl text-xs font-bold text-emerald-800">Seguridad (EHS)</button>
-      </div>
-
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5 no-print">
-        <form id="histSearchForm" class="flex gap-1.5">
-          <input type="search" id="histSearch" placeholder="Buscar zona, nota, M23, retrabajo..." class="flex-1 h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium" />
-          <button type="submit" class="h-10 px-3 rounded-xl bg-alliance-navy text-white text-xs font-bold">Adelante</button>
-        </form>
-        <div id="histSearchTrace" class="hidden text-[10px] font-semibold bg-slate-50 border rounded-xl px-3 py-1.5"></div>
-        <div class="grid grid-cols-2 gap-2">
-          <select id="histFilterProy" class="h-9 px-2 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-semibold"></select>
-          <select id="histFilterTipo" class="h-9 px-2 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-semibold">
-            <option value="Todos">Todos los tipos</option>
-            <option value="Avance con foto">Avance con foto</option>
-            <option value="Indirecto / Equipo en renta">Indirecto / Renta</option>
-            <option value="Incidencia / Pendiente">Incidencia / Pendiente</option>
-            <option value="Cambio de alcance / Adicional">Cambio de alcance</option>
-            <option value="Tiempo muerto">Tiempo muerto</option>
-            <option value="Clima / Fuerza mayor">Clima / Fuerza mayor</option>
-            <option value="Recepción de material / Factura">Recepción de material</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div><label class="block text-[9.5px] font-bold text-slate-400">Desde</label><input type="date" id="histDateFrom" class="w-full h-8 px-2 rounded-lg border border-slate-300 bg-slate-50 text-[10.5px]" /></div>
-          <div><label class="block text-[9.5px] font-bold text-slate-400">Hasta</label><input type="date" id="histDateTo" class="w-full h-8 px-2 rounded-lg border border-slate-300 bg-slate-50 text-[10.5px]" /></div>
-        </div>
-        <div class="flex items-center justify-between text-[11px]">
-          <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="histOnlyPhoto" class="accent-alliance-navy" /> Solo con evidencia fotográfica</label>
-          <button type="button" id="btnHistClearFilters" class="text-[10px] font-bold text-alliance-red underline">Limpiar filtros</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnHistImport" class="h-9 rounded-xl bg-slate-100 text-alliance-navy font-bold text-xs">Importar (.json)</button>
-          <button type="button" id="btnHistPrint" class="h-9 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs">Imprimir / PDF</button>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-red-200/80 flex items-center justify-between gap-2.5 no-print">
-        <div>
-          <h3 class="text-[11px] font-extrabold text-alliance-red uppercase">Cierre de semana</h3>
-          <p class="text-[10px] text-slate-500">Limpia registros de obra tras respaldar</p>
-        </div>
-        <button type="button" id="btnLimpiarSemana" class="h-9 px-3 rounded-xl border border-red-300 bg-red-50 text-red-700 font-bold text-xs">Limpiar semana</button>
-      </div>
-
-      <div id="histList" class="space-y-2.5"></div>
-      <div id="histEHSList" class="hidden space-y-2.5"></div>
-    </section>
-
-    <!-- ==================== TAB 3: SEGURIDAD / EHS ==================== -->
-    <section id="tab-seguridad" class="hidden space-y-3.5">
-      <div class="grid grid-cols-3 gap-2">
-        <div class="bg-white rounded-2xl p-2.5 text-center shadow-sm border border-slate-200/80"><p class="text-[9px] font-bold uppercase text-slate-500">Fuerza hoy</p><p id="ehsKpiFuerza" class="text-xl font-extrabold text-alliance-navy">0</p><span id="ehsKpiBaseChip" class="text-[9px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full">Base: 0</span></div>
-        <div class="bg-white rounded-2xl p-2.5 text-center shadow-sm border border-slate-200/80"><p class="text-[9px] font-bold uppercase text-slate-500">Perm. detenidos</p><p id="ehsKpiDetenidos" class="text-xl font-extrabold text-alliance-red">0</p><span class="text-[9px] text-slate-400">PTW activos</span></div>
-        <div class="bg-white rounded-2xl p-2.5 text-center shadow-sm border border-slate-200/80"><p class="text-[9px] font-bold uppercase text-slate-500">Hallazgos ab.</p><p id="ehsKpiHallazgos" class="text-xl font-extrabold text-amber-600">0</p><span class="text-[9px] text-slate-400">Por cerrar</span></div>
-      </div>
-
+    <!-- ==================== TAB 2: SEGURIDAD ==================== -->
+    <section id="tab-seguridad" class="hidden space-y-3">
+      <!-- ÚNICO bloque editable de Asistentes / Base / Faltas (sin duplicar abajo) -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-extrabold uppercase text-alliance-navy flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Seguridad / EHS</h2>
-          <div class="flex gap-1.5">
-            <button type="button" id="btnEHSPDF" class="text-[10px] font-bold bg-alliance-navy text-white px-2.5 py-1.5 rounded-lg">PDF Cliente</button>
-            <button type="button" id="btnCopyEHS" class="text-[10px] font-bold bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg">Supervisión</button>
+          <h2 class="text-xs font-extrabold uppercase text-alliance-navy flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Seguridad y Asistencia
+          </h2>
+          <button type="button" id="btnEHSPDF" class="text-[10.5px] font-bold bg-alliance-navy text-white px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF Cliente
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="ehsProyecto" class="h-11 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-alliance-navy"></select>
+          <input type="date" id="ehsFecha" class="h-11 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="ehsTotalPers" class="block text-[10px] font-bold uppercase text-emerald-800 text-center mb-0.5">Asistentes</label>
+            <input type="number" id="ehsTotalPers" min="0" value="0" class="w-full h-12 px-2 rounded-xl border-2 border-emerald-700 bg-emerald-50 text-lg font-extrabold text-center text-emerald-950" />
+          </div>
+          <div>
+            <label for="ehsBasePers" class="block text-[10px] font-bold uppercase text-slate-500 text-center mb-0.5">Base</label>
+            <input type="number" id="ehsBasePers" min="0" value="0" class="w-full h-12 px-2 rounded-xl border border-slate-300 bg-slate-50 text-lg font-bold text-center text-slate-800" />
+          </div>
+          <div>
+            <label for="ehsFaltas" class="block text-[10px] font-bold uppercase text-alliance-red text-center mb-0.5">Faltas</label>
+            <input type="number" id="ehsFaltas" min="0" value="0" class="w-full h-12 px-2 rounded-xl border border-red-300 bg-red-50 text-lg font-extrabold text-center text-alliance-red" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <select id="ehsProyecto" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-alliance-navy"></select>
-          <input type="date" id="ehsFecha" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold" />
+        <!-- Chips interactivos de categoría EHS -->
+        <div class="space-y-1.5">
+          <span class="block text-[10px] font-bold uppercase text-slate-500">Categoría</span>
+          <div id="ehsTipoPills" class="grid grid-cols-4 gap-1">
+            <button type="button" data-ehstipo="Lista de asistencia" class="ehs-pill py-2 rounded-xl text-[10.5px] font-extrabold bg-emerald-700 text-white border border-emerald-700">Asistencia</button>
+            <button type="button" data-ehstipo="Charla 5 min / Calistenia" class="ehs-pill py-2 rounded-xl text-[10.5px] font-bold bg-slate-50 text-slate-700 border border-slate-300">Charla</button>
+            <button type="button" data-ehstipo="Permiso de Trabajo (PTW)" class="ehs-pill py-2 rounded-xl text-[10.5px] font-bold bg-slate-50 text-slate-700 border border-slate-300">PTW</button>
+            <button type="button" data-ehstipo="Hallazgo / Condición insegura" class="ehs-pill py-2 rounded-xl text-[10.5px] font-bold bg-slate-50 text-slate-700 border border-slate-300">Hallazgo</button>
+          </div>
+          <input type="hidden" id="ehsTipo" value="Lista de asistencia" />
+          <div id="ehs-fields-ptw" class="hidden grid grid-cols-2 gap-2 pt-1">
+            <select id="ehsPermisoTipo" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option>Alturas</option><option>Corte / Soldadura</option><option>LOTO</option><option>Espacio confinado</option><option>Izaje</option><option>Excavación</option></select>
+            <select id="ehsPermisoEstatus" class="h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"><option>Autorizado</option><option>Detenido por cliente</option><option>Cerrado</option></select>
+          </div>
+          <div id="ehs-fields-hallazgo" class="hidden pt-1">
+            <select id="ehsNivel" class="w-full h-10 px-2.5 rounded-xl border border-amber-400 bg-amber-50 text-amber-950 text-xs font-bold">
+              <option value="Nivel 1 (Campo)">Nivel 1 — Campo (Supervisor)</option>
+              <option value="Nivel 2 (EHS/Calidad)">Nivel 2 — EHS / Calidad / Ingeniería</option>
+              <option value="Nivel 3 (Crítico - Paro)">Nivel 3 — Crítico EHS (Detener y avisar a Ing. Soto)</option>
+            </select>
+          </div>
         </div>
 
-        <select id="ehsTipo" class="w-full h-10 px-2.5 rounded-xl border-2 border-emerald-700 bg-emerald-50/40 text-xs font-bold text-emerald-950">
-          <option value="Lista de asistencia">Lista de asistencia (Asistencia por contratista)</option>
-          <option value="Permiso de Trabajo (PTW)">Permiso de Trabajo (PTW)</option>
-          <option value="Charla 5 min / AST">Charla 5 min / AST / Calistenia (2 fotos)</option>
-          <option value="Hallazgo / Condición insegura">Hallazgo / Condición insegura</option>
-          <option value="Papelería / DC-3 y Visitas">Papelería / DC-3 y Visitas</option>
-        </select>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div><label class="block text-[9.5px] font-bold text-slate-500">Asistentes</label><input type="number" id="ehsTotalPers" min="0" value="0" class="w-full h-10 px-2 rounded-xl border border-alliance-navy bg-blue-50 text-xs font-extrabold text-center" /></div>
-          <div><label class="block text-[9.5px] font-bold text-slate-500">Base</label><input type="number" id="ehsBasePers" min="0" value="0" class="w-full h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-center" /></div>
-          <div><label class="block text-[9.5px] font-bold text-slate-500">Faltas</label><input type="number" id="ehsFaltas" min="0" value="0" class="w-full h-10 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-center text-alliance-red" /></div>
-        </div>
-
+        <!-- Lista de personal (renombrado desde Padrón nominal) -->
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1.5 flex-wrap">
-            <span class="text-[10px] font-extrabold uppercase text-emerald-900">Padrón nominal editable</span>
-            <div class="flex gap-1">
+            <span class="text-[10px] font-extrabold uppercase text-emerald-900">Lista de personal</span>
+            <div class="flex gap-1 flex-wrap">
+              <input type="file" id="ehsBaseFileInput" accept=".csv,.txt,.json" class="hidden" />
               <input type="file" id="ehsFotoListaInput" accept="image/*" capture="environment" class="hidden" />
+              <button type="button" id="btnImportBaseRosterFile" class="px-2 py-1 rounded-lg bg-alliance-navy text-white text-[10px] font-bold">Subir base</button>
               <button type="button" id="btnEhsFotoLista" class="px-2 py-1 rounded-lg bg-indigo-700 text-white text-[10px] font-bold">OCR Lista</button>
-              <button type="button" id="btnLoadBaseRoster" class="px-2 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">Cargar base</button>
-              <button type="button" id="btnAddRosterRow" class="px-2 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold">+ Persona</button>
+              <button type="button" id="btnLoadBaseRoster" class="px-2 py-1 rounded-lg bg-slate-700 text-white text-[10px] font-bold">Ver lista</button>
+              <button type="button" id="btnAddRosterRow" class="px-2 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold">+</button>
             </div>
           </div>
           <div id="ehsNominalWrap" class="hidden space-y-1.5">
-            <div id="ehsNominalList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+            <div id="ehsNominalList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
             <div class="flex items-center justify-between pt-1 border-t border-emerald-200">
               <span id="rosterDiffLbl" class="text-[10px] font-bold text-emerald-900">Asistentes: 0 · Faltistas: 0</span>
               <button type="button" id="btnConfirmRoster" class="px-2.5 py-1 rounded-lg bg-alliance-navy text-white text-[10px] font-bold">Confirmar</button>
@@ -389,183 +303,153 @@
           </div>
         </div>
 
-        <div id="ehs-fields-ptw" class="hidden grid grid-cols-2 gap-2">
-          <select id="ehsPermisoTipo" class="h-10 px-2 rounded-xl border bg-slate-50 text-xs font-semibold"><option>Alturas</option><option>Corte / Soldadura (Caliente)</option><option>Espacio confinado</option><option>Eléctrico / LOTO</option></select>
-          <select id="ehsPermisoEstatus" class="h-10 px-2 rounded-xl border bg-slate-50 text-xs font-semibold"><option>Autorizado</option><option>Solicitado</option><option>Detenido por cliente</option><option>Cerrado</option></select>
-        </div>
-
-        <div id="ehs-fields-hallazgo" class="hidden grid grid-cols-2 gap-2">
-          <select id="ehsRiesgo" class="h-10 px-2 rounded-xl border bg-slate-50 text-xs font-semibold"><option>Bajo</option><option>Medio</option><option>Alto (Paro de tarea)</option></select>
-          <input type="text" id="ehsResponsable" placeholder="Responsable" class="h-10 px-2.5 rounded-xl border bg-slate-50 text-xs" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <input type="file" id="ehsCal1Input" accept="image/*" capture="environment" class="hidden" />
-            <button type="button" id="btnEhsCal1" class="w-full h-10 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-[10.5px] font-bold text-alliance-navy">Foto Calistenia 1</button>
-            <img id="ehsCal1Preview" class="hidden mt-1.5 print-photo rounded-lg border" alt="Calistenia 1" />
-          </div>
-          <div>
-            <input type="file" id="ehsCal2Input" accept="image/*" capture="environment" class="hidden" />
-            <button type="button" id="btnEhsCal2" class="w-full h-10 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-[10.5px] font-bold text-alliance-navy">Foto Calistenia 2</button>
-            <img id="ehsCal2Preview" class="hidden mt-1.5 print-photo rounded-lg border" alt="Calistenia 2" />
+        <!-- UN SOLO botón de Fotografías (múltiples, se integran al PDF Cliente) -->
+        <div class="space-y-2">
+          <input type="file" id="ehsFotosInput" accept="image/*" multiple class="hidden" />
+          <button type="button" id="btnEhsFotos" class="w-full h-11 rounded-xl border-2 border-dashed border-emerald-500/60 bg-emerald-50/40 text-emerald-950 text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="camera" class="w-4 h-4 text-emerald-700"></i> Fotografías (se integran al PDF Cliente)
+          </button>
+          <div id="ehsFotosPreviewWrap" class="hidden space-y-1.5 bg-slate-900/5 p-2 rounded-xl border border-slate-200">
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 px-1">
+              <span id="ehsFotoCountLbl">0 foto(s)</span>
+              <button type="button" id="btnRemoveAllEhsFotos" class="text-alliance-red underline">Quitar todas</button>
+            </div>
+            <div id="ehsFotosPreviewGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
         </div>
 
-        <textarea id="ehsNota" rows="2" placeholder="Observaciones, incidentes o pendientes EHS..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs resize-none"></textarea>
-        <button type="button" id="btnGuardarEHS" class="w-full h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Guardar registro EHS</button>
-      </div>
+        <textarea id="ehsNota" rows="2" placeholder="Observaciones EHS, charla 5 min..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs resize-none"></textarea>
 
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 grid grid-cols-2 gap-2.5">
-        <div class="relative h-40"><canvas id="ehsChartDonut"></canvas></div>
-        <div class="relative h-40"><canvas id="ehsChartBars"></canvas></div>
+        <button type="button" id="btnGuardarEHS" class="w-full h-12 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold flex items-center justify-center gap-2">
+          <i data-lucide="shield-plus" class="w-4 h-4"></i> Guardar en Seguridad
+        </button>
       </div>
-      <div id="ehsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 4: CONTROL (SEMÁFORO / RESUMEN) ==================== -->
-    <section id="tab-semaforo" class="hidden space-y-3.5">
+    <!-- ==================== TAB 3: WPR / EXPORTAR ==================== -->
+    <section id="tab-wpr" class="hidden space-y-3">
+      <!-- KPIs rápidos -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white rounded-2xl p-2.5 text-center border border-slate-200"><p class="text-[9px] font-bold uppercase text-slate-500">Reg. hoy</p><p id="kpiRegHoy" class="text-xl font-extrabold text-alliance-navy">0</p></div>
+        <div class="bg-white rounded-2xl p-2.5 text-center border border-slate-200"><p class="text-[9px] font-bold uppercase text-slate-500">Hrs acum.</p><p id="kpiHrsAcum" class="text-xl font-extrabold text-alliance-navy">0</p></div>
+        <div class="bg-white rounded-2xl p-2.5 text-center border border-slate-200"><p class="text-[9px] font-bold uppercase text-slate-500">Personal</p><p id="kpiPersHoy" class="text-xl font-extrabold text-emerald-700">0</p></div>
+      </div>
+
+      <!-- BLOQUE PRINCIPAL: LOS 2 PILARES DEL WPR -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-2.5 no-print">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+          Salidas WPR
+        </p>
+        <button type="button" id="btnWPRCeldasRojas" class="w-full h-14 rounded-2xl bg-alliance-red hover:bg-alliance-redDark text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2">
+          <i data-lucide="file-spreadsheet" class="w-5 h-5"></i> Generar WPR Celdas Rojas (Gemini)
+        </button>
+        <button type="button" id="btnExportEHSCSV" class="w-full h-12 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2">
+          <i data-lucide="users" class="w-4 h-4"></i> Descargar Lista de Asistencias Seguridad (.csv)
+        </button>
+        <div class="grid grid-cols-3 gap-1.5 pt-1">
+          <button type="button" id="btnPrintQuick" class="h-10 rounded-xl bg-alliance-navy text-white text-[10.5px] font-bold flex items-center justify-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir</button>
+          <button type="button" id="btnExportCSV" class="h-10 rounded-xl border border-slate-300 bg-slate-50 text-[10.5px] font-bold text-alliance-navy">Bitácora .csv</button>
+          <button type="button" id="btnExportJSON" class="h-10 rounded-xl border border-slate-300 bg-slate-50 text-[10.5px] font-bold text-slate-700">Respaldo .json</button>
+        </div>
+        <button type="button" id="btnHistImport" class="w-full h-9 rounded-xl border border-dashed border-alliance-navy/50 bg-blue-50/40 text-alliance-navy text-[11px] font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar archivo de respaldo (.json)
+        </button>
+      </div>
+
+      <!-- Vista previa copiable del WPR Celdas Rojas -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 space-y-1.5 no-print">
+        <div class="flex items-center justify-between">
+          <span class="text-[10.5px] font-extrabold uppercase text-alliance-navy">Vista previa WPR (Celdas Rojas)</span>
+          <button type="button" id="btnCopyWPR" class="px-2.5 py-1 rounded-lg bg-slate-100 border text-[10px] font-bold text-alliance-navy">Copiar texto</button>
+        </div>
+        <textarea id="geminiOutput" rows="5" placeholder="Aquí aparecerá el resumen para llenar tus celdas rojas del WPR..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[10.5px] font-mono"></textarea>
+      </div>
+
+      <!-- Historial rápido integrado -->
       <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5 no-print">
-        <button type="button" id="subTabSemaforo" class="py-2 rounded-xl text-xs font-extrabold bg-alliance-navy text-white">Semáforo</button>
-        <button type="button" id="subTabResumen" class="py-2 rounded-xl text-xs font-bold text-slate-600">Resumen</button>
+        <button type="button" id="histSubTabObra" class="py-2 rounded-xl text-xs font-extrabold bg-alliance-navy text-white">Obra (SUP)</button>
+        <button type="button" id="histSubTabEHS" class="py-2 rounded-xl text-xs font-bold text-emerald-800">Seguridad (EHS)</button>
       </div>
 
-      <div id="subpanel-semaforo" class="space-y-3.5">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div><h2 class="text-xs font-extrabold uppercase text-alliance-navy">Semáforo Semanal · Línea Base</h2><p id="semaforoProjectLbl" class="text-[11px] font-semibold text-slate-500">—</p></div>
-            <select id="semaforoProyecto" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-alliance-navy"></select>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-xl bg-slate-50 border p-2.5"><p class="text-[10px] text-slate-500">Avance</p><p id="semKpiAvance" class="text-lg font-extrabold text-alliance-navy">0.0%</p></div>
-            <div class="rounded-xl bg-slate-50 border p-2.5"><p class="text-[10px] text-slate-500">Hrs plan</p><p id="semKpiHoras" class="text-lg font-extrabold">0 h</p></div>
-            <div class="rounded-xl bg-slate-50 border p-2.5"><p class="text-[10px] text-slate-500">Restantes</p><p id="semKpiRestantes" class="text-lg font-extrabold text-emerald-700">0 h</p></div>
-          </div>
-          <div class="bg-slate-50 border rounded-xl p-2.5 flex flex-wrap gap-3 text-[11px] font-semibold no-print">
-            <label class="flex items-center gap-1"><input type="checkbox" id="prtSemKpis" checked class="accent-alliance-navy" /> KPIs</label>
-            <label class="flex items-center gap-1"><input type="checkbox" id="prtSemPartidas" checked class="accent-alliance-navy" /> Partidas</label>
-            <label class="flex items-center gap-1"><input type="checkbox" id="prtSemGraficas" checked class="accent-alliance-navy" /> Gráficas</label>
-          </div>
-          <div class="grid grid-cols-2 gap-2 no-print">
-            <button type="button" id="btnAddBaseline" class="h-10 rounded-xl bg-alliance-navy text-white font-bold text-xs">+ Agregar partida</button>
-            <button type="button" id="btnImprimirSemaforo" class="h-10 rounded-xl border border-slate-300 bg-white text-alliance-navy font-bold text-xs">Imprimir / PDF</button>
-            <button type="button" id="btnDescargarSemaforoCSV" class="h-10 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-xs">CSV Semáforo</button>
-            <button type="button" id="btnDescargarProjectCSV" class="h-10 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-xs">CSV para Project</button>
-          </div>
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 space-y-2 no-print">
+        <div class="flex gap-1.5">
+          <input type="search" id="histSearch" placeholder="Buscar zona, nota, equipo..." class="flex-1 h-9 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
+          <select id="histFilterProy" class="w-32 h-9 px-2 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-semibold"></select>
         </div>
-        <div id="semaforoPartidasWrap" class="space-y-2"></div>
-        <div id="semaforoGraficasWrap" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-          <div class="relative h-44"><canvas id="chartCurvaS"></canvas></div>
-          <div class="relative h-44"><canvas id="chartAvanceZonas"></canvas></div>
-          <div class="relative h-44"><canvas id="chartEstados"></canvas></div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="histDateFrom" class="h-8 px-2 rounded-lg border border-slate-300 bg-slate-50 text-[10.5px]" />
+          <input type="date" id="histDateTo" class="h-8 px-2 rounded-lg border border-slate-300 bg-slate-50 text-[10.5px]" />
+        </div>
+        <div class="flex items-center justify-between text-[10.5px]">
+          <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="histOnlyPhoto" class="accent-alliance-navy" /> Solo con foto</label>
+          <div class="flex gap-3">
+            <button type="button" id="btnHistClearFilters" class="text-slate-600 font-bold underline">Limpiar filtros</button>
+            <button type="button" id="btnLimpiarSemana" class="text-alliance-red font-bold underline">Limpiar semana</button>
+          </div>
         </div>
       </div>
 
-      <div id="subpanel-resumen" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-          <span class="text-[10px] font-extrabold uppercase text-alliance-navy">Semana WPR (Vie → Jue)</span>
-          <label class="flex items-center gap-1.5 text-[10px] font-semibold"><input type="checkbox" id="chkSundayWorked" class="accent-alliance-navy" /> Domingo laborado</label>
+      <div id="histList" class="space-y-2.5"></div>
+      <div id="histEHSList" class="hidden space-y-2.5"></div>
+
+      <!-- Ajustes técnicos plegados -->
+      <details class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm no-print">
+        <summary class="text-xs font-extrabold uppercase text-alliance-navy cursor-pointer flex items-center justify-between">
+          <span class="flex items-center gap-1.5"><i data-lucide="settings" class="w-4 h-4 text-slate-500"></i> Ajustes (Nube y Proyectos)</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+        </summary>
+        <div class="pt-3 space-y-3 border-t border-slate-100 mt-2.5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold uppercase text-slate-500">Google Drive (Puente.gs)</span>
+              <span id="lastCloudBackupLbl" class="text-[10px] font-bold text-slate-400">Sin envío</span>
+            </div>
+            <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-mono" />
+            <label class="flex items-center gap-2 text-[11px] font-semibold"><input type="checkbox" id="chkAutoCloud" class="accent-alliance-navy" /> Respaldar automático al guardar</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnBackupCloud" class="h-9 rounded-xl bg-blue-700 text-white font-bold text-xs">Respaldar nube</button>
+              <button type="button" id="btnRestoreCloud" class="h-9 rounded-xl bg-slate-800 text-white font-bold text-xs">Restaurar nube</button>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <span class="text-[10.5px] font-bold uppercase text-slate-500">Alta de proyecto nuevo</span>
+            <input type="text" id="newProyectoName" placeholder="Nombre (ej. Johnson 260100)" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
+            <input type="text" id="newProyectoZonas" placeholder="Zonas sep. por coma" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnConfirmAltaProyecto" class="h-9 rounded-xl bg-alliance-navy text-white text-xs font-extrabold">Confirmar alta</button>
+              <button type="button" id="btnImportNewProyectoJSON" class="h-9 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold">Importar JSON</button>
+            </div>
+            <div id="altaProyectoReceipt" class="hidden text-[10.5px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-2"></div>
+          </div>
         </div>
-        <div id="weeklyStrip" class="grid grid-cols-7 gap-1.5 text-center"></div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-white rounded-2xl p-3 border border-slate-200"><p class="text-[10px] text-slate-500">Registros</p><p id="kpiTotal" class="text-xl font-extrabold text-alliance-navy">0</p></div>
-          <div class="bg-white rounded-2xl p-3 border border-slate-200"><p class="text-[10px] text-slate-500">SPI Global</p><p id="kpiGlobalSPI" class="text-xl font-extrabold text-emerald-700">1.00</p></div>
-          <div class="bg-white rounded-2xl p-3 border border-slate-200"><p class="text-[10px] text-slate-500">Incidencias / Clima</p><p id="kpiIncAbiertas" class="text-xl font-extrabold text-alliance-red">0</p></div>
-          <div class="bg-white rounded-2xl p-3 border border-slate-200"><p class="text-[10px] text-slate-500">Horas muertas</p><p id="kpiHorasMuertas" class="text-xl font-extrabold text-purple-800">0.0</p></div>
-        </div>
-      </div>
+      </details>
     </section>
 
-    <!-- ==================== TAB 5: EXPORTAR ==================== -->
-    <section id="tab-exportar" class="hidden space-y-3.5">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-extrabold uppercase text-alliance-navy">Salidas de Supervisión y DTPR</h2>
-          <div class="inline-flex rounded-full bg-slate-100 p-0.5 border border-slate-200">
-            <button type="button" id="btnOriginLocal" class="px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold bg-alliance-navy text-white">Local</button>
-            <button type="button" id="btnOriginCloud" class="px-2.5 py-0.5 rounded-full text-[9.5px] font-bold text-slate-600">Nube</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <input type="date" id="expDateFrom" class="h-9 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-          <input type="date" id="expDateTo" class="h-9 px-2 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-        </div>
-        <div class="flex gap-2 min-w-0">
-          <select id="selExportSupervision" class="flex-1 min-w-0 h-11 px-2.5 rounded-xl border-2 border-alliance-navy bg-alliance-navy text-white text-xs font-bold">
-            <option value="dtpr">Salida DTPR (.txt)</option>
-            <option value="wpr">WPR Celdas Rojas (Gemini)</option>
-            <option value="csv">Bitácora Diaria (.csv)</option>
-            <option value="project">Actualización MS Project (.csv)</option>
-            <option value="json">Respaldo completo (.json)</option>
-          </select>
-          <button type="button" id="btnRunExportSupervision" class="h-11 px-4 rounded-xl bg-alliance-red text-white text-xs font-extrabold shrink-0">Exportar</button>
-        </div>
-        <div class="flex gap-2 min-w-0 pt-1">
-          <select id="selExportEHS" class="flex-1 min-w-0 h-10 px-2.5 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white text-xs font-bold">
-            <option value="asist">Asistencias EHS (.csv)</option>
-            <option value="inc">Incidentes y Hallazgos (.csv)</option>
-            <option value="ptw">PTW / DC-3 y Visitas (.csv)</option>
-            <option value="pdf">Reporte Fotográfico EHS (PDF)</option>
-          </select>
-          <button type="button" id="btnRunExportEHS" class="h-10 px-4 rounded-xl bg-emerald-900 text-white text-xs font-extrabold shrink-0">EHS</button>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-extrabold uppercase text-alliance-navy">Sincronización y Respaldo (Puente.gs)</h3>
-          <span id="lastCloudBackupLbl" class="text-[10px] font-bold text-slate-500">Sin envío aún</span>
-        </div>
-        <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-mono" />
-        <label class="flex items-center gap-2 text-[11px] font-semibold"><input type="checkbox" id="chkAutoCloud" class="accent-alliance-navy" /> Respaldar automáticamente en Google Drive al guardar</label>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnBackupCloud" class="h-10 rounded-xl bg-blue-700 text-white font-bold text-xs">Respaldar nube</button>
-          <button type="button" id="btnRestoreCloud" class="h-10 rounded-xl bg-slate-800 text-white font-bold text-xs">Restaurar nube</button>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-        <h3 class="text-xs font-extrabold uppercase text-alliance-navy">Gestionar Proyectos y Zonas</h3>
-        <div class="flex gap-2">
-          <input type="text" id="newProyectoName" placeholder="Proyecto (ej. Johnson 260100)" class="flex-1 min-w-0 h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-          <input type="text" id="newProyectoZonas" placeholder="Zonas sep. por coma" class="flex-1 min-w-0 h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnConfirmAltaProyecto" class="h-10 rounded-xl bg-alliance-navy text-white text-xs font-extrabold">Confirmar alta</button>
-          <button type="button" id="btnImportNewProyectoJSON" class="h-10 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold">Importar JSON</button>
-        </div>
-        <div id="altaProyectoReceipt" class="hidden text-[10.5px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-2.5"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2">
-        <div class="flex items-center justify-between">
-          <label for="geminiOutput" class="text-xs font-extrabold uppercase text-alliance-navy">Vista previa DTPR / Gemini</label>
-          <button type="button" id="btnCopyDTPR" class="px-2.5 py-1 rounded-lg bg-slate-100 border text-[10.5px] font-bold text-alliance-navy">Copiar texto</button>
-        </div>
-        <textarea id="geminiOutput" rows="7" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-mono"></textarea>
-      </div>
-    </section>
-
-    <footer class="pt-3 pb-2 text-center text-[10px] font-semibold text-slate-400 tracking-wide">
-      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.4.33 •
+    <footer class="pt-2 pb-1 text-center text-[10px] font-semibold text-slate-400 tracking-wide">
+      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.5.3 •
     </footer>
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- BOTTOM NAVIGATION: CAPTURAR · SEGURIDAD · WPR -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 pb-safe no-print">
-    <div class="max-w-lg mx-auto grid grid-cols-5">
-      <button type="button" data-tab="capturar" class="nav-btn flex flex-col items-center justify-center py-2.5 text-alliance-navy font-bold"><i data-lucide="plus-circle" class="w-5 h-5"></i><span class="text-[10px] mt-1">Capturar</span></button>
-      <button type="button" data-tab="historial" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium"><i data-lucide="list" class="w-5 h-5"></i><span class="text-[10px] mt-1">Historial</span></button>
-      <button type="button" data-tab="seguridad" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium"><i data-lucide="shield-check" class="w-5 h-5"></i><span class="text-[10px] mt-1">Seguridad</span></button>
-      <button type="button" data-tab="semaforo" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium"><i data-lucide="activity" class="w-5 h-5"></i><span class="text-[10px] mt-1">Semáforo</span></button>
-      <button type="button" data-tab="exportar" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium"><i data-lucide="share-2" class="w-5 h-5"></i><span class="text-[10px] mt-1">Exportar</span></button>
+    <div class="max-w-lg mx-auto grid grid-cols-3">
+      <button type="button" data-tab="capturar" class="nav-btn flex flex-col items-center justify-center py-2.5 text-alliance-navy font-bold">
+        <i data-lucide="mic" class="w-5 h-5"></i><span class="text-[11px] mt-1">Capturar</span>
+      </button>
+      <button type="button" data-tab="seguridad" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium">
+        <i data-lucide="shield-check" class="w-5 h-5"></i><span class="text-[11px] mt-1">Seguridad</span>
+      </button>
+      <button type="button" data-tab="wpr" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium">
+        <i data-lucide="file-text" class="w-5 h-5"></i><span class="text-[11px] mt-1">WPR</span>
+      </button>
     </div>
   </nav>
 
   <!-- MODALES -->
   <div id="confirmDeleteModal" class="fixed inset-0 z-[80] bg-black/60 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
-      <p class="text-sm font-extrabold text-alliance-navy text-center">¿Está seguro de desear eliminar registro?</p>
+      <p class="text-sm font-extrabold text-alliance-navy text-center">¿Está seguro de eliminar este registro?</p>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="btnDelCancel" class="h-10 rounded-xl border text-xs font-bold">Cancelar</button>
         <button type="button" id="btnDelAccept" class="h-10 rounded-xl bg-alliance-red text-white text-xs font-extrabold">Eliminar</button>
@@ -585,34 +469,19 @@
     </div>
   </div>
 
-  <div id="baselineModal" class="fixed inset-0 z-[70] bg-black/60 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3">
-      <h3 class="text-sm font-extrabold text-alliance-navy uppercase">Agregar Partida</h3>
-      <input type="text" id="blNombre" placeholder="Nombre de la zona / partida" class="w-full h-10 px-3 rounded-xl border bg-slate-50 text-xs font-semibold" />
-      <input type="number" id="blAvance" min="0" max="100" value="0" placeholder="% Avance" class="w-full h-10 px-3 rounded-xl border bg-slate-50 text-xs font-bold" />
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="blCancel" class="h-10 rounded-xl border text-xs font-bold">Cancelar</button>
-        <button type="button" id="blSave" class="h-10 rounded-xl bg-alliance-navy text-white text-xs font-extrabold">Guardar</button>
-      </div>
-    </div>
-  </div>
-  </div>
-
   <script>
   (() => {
     'use strict';
-    const APP_VERSION = 'v2.4.33';
+    const APP_VERSION = 'v2.5.3';
     const ADMIN_PIN = '9064';
     const KEYS = {
-      records: 'alliance_wpr_records_v33',
-      ehs: 'alliance_wpr_ehs_v33',
-      tasks: 'alliance_wpr_tasks_v33',
-      materials: 'alliance_wpr_materials_v33',
-      projects: 'alliance_wpr_projects_v33',
-      baselines: 'alliance_wpr_baselines_v33',
-      rosters: 'alliance_wpr_rosters_v33',
-      cloudUrl: 'alliance_wpr_cloud_url_v33',
-      autoCloud: 'alliance_wpr_auto_cloud_v33'
+      records: 'alliance_wpr_records_v53',
+      ehs: 'alliance_wpr_ehs_v53',
+      materials: 'alliance_wpr_materials_v53',
+      projects: 'alliance_wpr_projects_v53',
+      rosters: 'alliance_wpr_rosters_v53',
+      cloudUrl: 'alliance_wpr_cloud_url_v53',
+      autoCloud: 'alliance_wpr_auto_cloud_v53'
     };
 
     const DEFAULT_PROJECTS = [
@@ -629,10 +498,6 @@
         'Tubería subterránea C900', 'Cuarto de bombas', 'Detección y alarma', 'Otra / General'
       ]}
     ];
-    const DEFAULT_BASELINES = {
-      'Yokohama 250023': { targetPct: 88, planHours: 57171, curveS: [15, 32, 48, 65, 78, 88], zones: { 'MIXING - PCR': 100, 'RMS - Raw Material Storage': 100, 'PCR TBM False Ceiling': 97, 'In Rack Warehouse PCR': 93, 'PCR Warehouse': 98, 'Insulation': 94, 'FAS Plant': 96 } },
-      'Schneider 260077': { targetPct: 10, planHours: 4000, curveS: [0, 2, 4, 6, 8, 10], zones: { 'Edificio M23 - Rociadores': 10, 'Edificio M24 - Rociadores': 0, 'Cuarto de bombas': 0, 'Detección y alarma': 0 } }
-    };
     const WORD_NUMS = { cero:0, uno:1, una:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12, quince:15, veinte:20 };
 
     const PhotoDB = (() => {
@@ -642,7 +507,7 @@
         if (dbP) return dbP;
         dbP = new Promise((res, rej) => {
           if (!('indexedDB' in window)) return rej(new Error('no idb'));
-          const r = indexedDB.open('alliance_wpr_media_v33', 1);
+          const r = indexedDB.open('alliance_wpr_media_v53', 1);
           r.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' }); };
           r.onsuccess = () => res(r.result);
           r.onerror = () => rej(r.error);
@@ -667,31 +532,24 @@
 
     const state = {
       role: 'SUP',
-      origin: 'local',
       histSubTab: 'obra',
-      drawerFilter: 'todos',
-      drawerArchived: false,
       projects: loadJSON(KEYS.projects, DEFAULT_PROJECTS),
-      baselines: loadJSON(KEYS.baselines, DEFAULT_BASELINES),
       records: loadJSON(KEYS.records, []),
       ehs: loadJSON(KEYS.ehs, []),
-      tasks: loadJSON(KEYS.tasks, []),
       materials: loadJSON(KEYS.materials, []),
       rosters: loadJSON(KEYS.rosters, {
-        'Yokohama 250023': ['Cesar Oswaldo Sanchez Madrigal', 'Juan Pérez', 'Carlos López'],
-        'Schneider 260077': ['Cesar Oswaldo Sanchez Madrigal', 'Pedro Martínez', 'Luis Hernández']
+        'Yokohama 250023': ['Cesar Oswaldo Sanchez Madrigal'],
+        'Schneider 260077': ['Cesar Oswaldo Sanchez Madrigal']
       }),
       pendingPhotos: [],
-      cal1Data: '',
-      cal2Data: '',
-      charts: {}
+      pendingEhsPhotos: []
     };
 
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
       clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => el.classList.add('hidden'), 2800);
+      window.__toastT = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function openConfirmDelete(cb) {
@@ -702,12 +560,8 @@
       document.getElementById('btnDelAccept').onclick = () => { close(); cb(); };
     }
 
-    function updatePendingCounters() {}
-
-    function renderDrawer() {}
-
     function populateProjectSelects() {
-      ['proyecto', 'histFilterProy', 'ehsProyecto', 'semaforoProyecto'].forEach(id => {
+      ['proyecto', 'histFilterProy', 'ehsProyecto'].forEach(id => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const prev = sel.value;
@@ -726,41 +580,45 @@
       if (prev && proy.zones.includes(prev)) zSel.value = prev;
     }
 
-    function syncTypeAccordion() {
-      const sel = document.getElementById('tipo');
-      const t = sel.value;
-      const colorMap = {
-        'Avance con foto': 'w-full h-11 px-2.5 rounded-xl border-2 border-alliance-navy bg-alliance-navy text-white text-xs font-extrabold shadow-sm transition-colors',
-        'Indirecto / Equipo en renta': 'w-full h-11 px-2.5 rounded-xl border-2 border-amber-700 bg-amber-600 text-white text-xs font-extrabold shadow-sm transition-colors',
-        'Incidencia / Pendiente': 'w-full h-11 px-2.5 rounded-xl border-2 border-alliance-redDark bg-alliance-red text-white text-xs font-extrabold shadow-sm transition-colors',
-        'Cambio de alcance / Adicional': 'w-full h-11 px-2.5 rounded-xl border-2 border-indigo-800 bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition-colors',
-        'Tiempo muerto': 'w-full h-11 px-2.5 rounded-xl border-2 border-purple-800 bg-purple-700 text-white text-xs font-extrabold shadow-sm transition-colors',
-        'Clima / Fuerza mayor': 'w-full h-11 px-2.5 rounded-xl border-2 border-sky-700 bg-sky-600 text-white text-xs font-extrabold shadow-sm transition-colors',
-        'Recepción de material / Factura': 'w-full h-11 px-2.5 rounded-xl border-2 border-emerald-800 bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-colors'
+    function syncTipoPillsUI() {
+      const val = document.getElementById('tipo').value;
+      const activeStyles = {
+        'Avance con foto': 'border-2 border-alliance-navy bg-alliance-navy text-white font-extrabold',
+        'Incidencia / Pendiente': 'border-2 border-alliance-redDark bg-alliance-red text-white font-extrabold',
+        'Tiempo muerto': 'border-2 border-purple-800 bg-purple-700 text-white font-extrabold',
+        'Recepción de material / Factura': 'border-2 border-emerald-800 bg-emerald-700 text-white font-extrabold'
       };
-      sel.className = colorMap[t] || colorMap['Avance con foto'];
-      document.getElementById('fields-indirecto').classList.toggle('hidden', !t.includes('Indirecto'));
-      document.getElementById('fields-incidencia').classList.toggle('hidden', !t.includes('Incidencia'));
-      document.getElementById('fields-cambio').classList.toggle('hidden', !t.includes('Cambio'));
-      document.getElementById('fields-tm').classList.toggle('hidden', !t.includes('Tiempo muerto'));
-      document.getElementById('fields-material').classList.toggle('hidden', !t.includes('Recepción'));
+      document.querySelectorAll('.tipo-pill').forEach(b => {
+        const active = b.dataset.tipo === val;
+        b.className = `tipo-pill h-10 rounded-xl text-[11px] transition-all ${active ? activeStyles[val] : 'font-bold border border-slate-300 bg-slate-50 text-slate-700'}`;
+      });
+      document.getElementById('fields-tm').classList.toggle('hidden', !val.includes('Tiempo muerto'));
+      document.getElementById('fields-material').classList.toggle('hidden', !val.includes('Recepción'));
+      document.getElementById('fields-incidencia').classList.toggle('hidden', !val.includes('Incidencia'));
     }
 
-    function syncPersonalEnObra() {
+    function syncEhsPillsUI() {
+      const val = document.getElementById('ehsTipo').value;
+      document.querySelectorAll('.ehs-pill').forEach(b => {
+        const active = b.dataset.ehstipo === val;
+        b.className = `ehs-pill py-2 rounded-xl text-[10.5px] transition-all ${active ? 'font-extrabold bg-emerald-700 text-white border border-emerald-700' : 'font-bold bg-slate-50 text-slate-700 border border-slate-300'}`;
+      });
+      document.getElementById('ehs-fields-ptw').classList.toggle('hidden', !val.includes('PTW'));
+      document.getElementById('ehs-fields-hallazgo').classList.toggle('hidden', !val.includes('Hallazgo'));
+    }
+
+    function syncKPIs() {
+      const today = new Date().toISOString().slice(0, 10);
       const proy = document.getElementById('proyecto').value;
       const fecha = document.getElementById('fecha').value;
       const matches = state.ehs.filter(r => r.proyecto === proy && r.fecha === fecha);
       const count = matches.length ? Math.max(...matches.map(r => Number(r.asistentes || 0))) : Number(document.getElementById('ehsTotalPers').value || 0);
-      document.getElementById('hdrPersonalEnObra').textContent = `Personal en obra: ${count}`;
-      const weekCount = state.records.filter(r => r.proyecto === proy).length;
-      document.getElementById('hdrWeekBadge').textContent = `Vie-Jue · ${weekCount} reg.`;
-    }
+      document.getElementById('hdrPersonalEnObra').textContent = `Personal: ${count}`;
+      document.getElementById('hdrWeekBadge').textContent = `${state.records.filter(r => r.proyecto === proy).length} reg.`;
 
-    function updateHoursDiff() {
-      const diff = Number((Number(document.getElementById('horasAvance').value || 0) - Number(document.getElementById('horasAsistencia').value || 0)).toFixed(2));
-      const el = document.getElementById('diffHoursLbl');
-      el.textContent = `Diferencia de horas = ${diff}`;
-      el.className = diff === 0 ? 'text-emerald-700' : 'text-alliance-red';
+      document.getElementById('kpiRegHoy').textContent = state.records.filter(r => r.fecha === today).length;
+      document.getElementById('kpiHrsAcum').textContent = state.records.reduce((a, r) => a + Number(r.horasAvance || 0), 0).toFixed(0);
+      document.getElementById('kpiPersHoy').textContent = count;
     }
 
     function parseVoice(text = '') {
@@ -769,25 +627,18 @@
         .replace(/\bmixing\b/gi, 'MIXING - PCR')
         .replace(/\bcuarto de bombas\b/gi, 'Pump House')
         .replace(/\bfas\b/gi, 'FAS Plant');
-
-      // Word numbers helper
       const numFromToken = tok => {
         if (!tok) return null;
         const clean = tok.toLowerCase().trim().replace(',', '.');
         if (/^\d+(?:\.\d+)?$/.test(clean)) return Number(clean);
         return (clean in WORD_NUMS) ? WORD_NUMS[clean] : null;
       };
-
       const numPat = '(\\d+(?:[.,]\\d+)?|' + Object.keys(WORD_NUMS).join('|') + ')';
-
-      // Personas
       let personas = null;
       const mPers = norm.match(new RegExp('\\b' + numPat + '\\s*(?:persona|personas|oficial|oficiales|trabajador|trabajadores|t[eé]cnico|t[eé]cnicos)\\b', 'i'));
       if (mPers) personas = numFromToken(mPers[1]);
 
-      // Cantidad y unidad
-      let qty = null;
-      let unidadTipo = null;
+      let qty = null, unidadTipo = null;
       const mQty = norm.match(new RegExp('\\b' + numPat + '\\s*(rociador(?:es)?|hidrante(?:s)?|dispositivo(?:s)?|pieza(?:s)?|metro(?:s)?|extintor(?:es)?)\\b', 'i'));
       if (mQty) {
         qty = numFromToken(mQty[1]);
@@ -800,40 +651,28 @@
         else unidadTipo = 'Otro';
       }
 
-      // Horas zona / horas trabajadas
       let horas = null;
       const mHrs = norm.match(new RegExp('\\b' + numPat + '\\s*(?:hora|horas|hrs|hr)\\b', 'i'));
       if (mHrs) horas = numFromToken(mHrs[1]);
 
-      // Zona (busca coincidencia parcial contra las opciones actuales del select #zona)
       let zona = null;
       const zSel = document.getElementById('zona');
       if (zSel) {
-        const opts = Array.from(zSel.options).map(o => o.value);
-        for (const v of opts) {
-          if (norm.includes(v.toLowerCase())) { zona = v; break; }
+        for (const o of zSel.options) {
+          if (norm.includes(o.value.toLowerCase())) { zona = o.value; break; }
         }
-      }
-      if (!zona) {
-        const mZ = norm.match(/\b(tbm|mixing|rms|canteen|chemical|mezzaninne|in rack|pcr warehouse|sulphur|air feeder|underground|insulation|fas plant|pump house|water tank|hidrantes|extintores|m23|m24)\b/i);
-        if (mZ) {
-          const hit = mZ[1].toLowerCase();
-          if (zSel) {
+        if (!zona) {
+          const mZ = norm.match(/\b(tbm|mixing|rms|canteen|chemical|mezzaninne|in rack|pcr warehouse|sulphur|air feeder|underground|insulation|fas plant|pump house|water tank|hidrantes|extintores|m23|m24)\b/i);
+          if (mZ) {
+            const hit = mZ[1].toLowerCase();
             const found = Array.from(zSel.options).find(o => o.value.toLowerCase().includes(hit));
             zona = found ? found.value : mZ[1].toUpperCase();
-          } else zona = mZ[1].toUpperCase();
+          }
         }
       }
-
-      // Equipo
       const mEq = norm.match(/\b(genie|jlg|manlift|plataforma|tijera|andamio|gr[uú]a|bomba|potter|montacargas)\b/i);
       const equipo = mEq ? (mEq[1].charAt(0).toUpperCase() + mEq[1].slice(1)) : null;
-
-      // Tipo de trabajo (Normal / Retrabajo)
-      let tipoTrabajo = null;
-      if (/\bretrabajo\b/i.test(norm)) tipoTrabajo = 'Retrabajo';
-      else if (/\bnormal\b/i.test(norm)) tipoTrabajo = 'Normal';
-
+      const tipoTrabajo = /\bretrabajo\b/i.test(norm) ? 'Retrabajo' : (/\bnormal\b/i.test(norm) ? 'Normal' : null);
       return { personas, qty, unidadTipo, horas, zona, equipo, tipoTrabajo };
     }
 
@@ -848,39 +687,16 @@
       const eq = (document.getElementById('equipo')?.value || '').trim();
       const trabajo = document.getElementById('tipoTrabajoBitacora')?.value || 'Normal';
       const checks = [
-        { lbl: 'Personas', ok: personas > 0 || /\b\d+\s*personas?\b/i.test(nota) },
-        { lbl: 'Cant. / Unidad', ok: qty > 0 },
-        { lbl: 'Horas zona', ok: hrsZ > 0 },
+        { lbl: 'Pers.', ok: personas > 0 },
+        { lbl: 'Cant.', ok: qty > 0 },
+        { lbl: 'Hrs zona', ok: hrsZ > 0 },
         { lbl: 'Hrs asist.', ok: hrsA > 0 },
-        { lbl: 'Equipo / ubic.', ok: eq.length > 0 },
-        { lbl: `Trabajo: ${trabajo}`, ok: /\b(normal|retrabajo)\b/i.test(nota) || trabajo === 'Retrabajo' }
+        { lbl: 'Equipo', ok: eq.length > 0 },
+        { lbl: trabajo, ok: /\b(normal|retrabajo)\b/i.test(nota) || trabajo === 'Retrabajo' }
       ];
       wrap.innerHTML = checks.map(c =>
         `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${c.ok ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-800 border-amber-300'}">${c.ok ? '✓' : '○'} ${c.lbl}</span>`
       ).join('');
-    }
-
-    function renderPendingPhotos() {
-      const wrap = document.getElementById('fotoPreviewWrap');
-      const grid = document.getElementById('fotoPreviewGrid');
-      const lbl = document.getElementById('fotoCountLbl');
-      if (!wrap || !grid) return;
-      if (!state.pendingPhotos.length) {
-        wrap.classList.add('hidden');
-        grid.innerHTML = '';
-        return;
-      }
-      wrap.classList.remove('hidden');
-      if (lbl) lbl.textContent = `${state.pendingPhotos.length} foto(s) adjunta(s)`;
-      grid.innerHTML = state.pendingPhotos.map((src, idx) => `
-        <div class="relative bg-white rounded-lg border border-slate-300 p-1">
-          <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-24 object-cover rounded" />
-          <button type="button" data-rm-photo="${idx}" class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-alliance-red text-white text-[9px] font-bold shadow">✕</button>
-        </div>`).join('');
-      grid.querySelectorAll('[data-rm-photo]').forEach(b => b.onclick = () => {
-        state.pendingPhotos.splice(Number(b.dataset.rmPhoto), 1);
-        renderPendingPhotos();
-      });
     }
 
     function applyVoice(text) {
@@ -894,18 +710,44 @@
       }
       if (p.personas != null) { document.getElementById('personasAvance').value = p.personas; filled.push('Personas'); }
       if (p.qty != null) { document.getElementById('unidades').value = p.qty; filled.push('Cant.'); }
-      if (p.unidadTipo) { document.getElementById('unidadTipo').value = p.unidadTipo; }
+      if (p.unidadTipo) document.getElementById('unidadTipo').value = p.unidadTipo;
       if (p.horas != null) {
         document.getElementById('horasAvance').value = p.horas;
         const hrsA = document.getElementById('horasAsistencia');
         if (hrsA && (!hrsA.value || Number(hrsA.value) === 0)) hrsA.value = p.horas;
-        updateHoursDiff();
         filled.push('Horas');
       }
       if (p.equipo) { document.getElementById('equipo').value = p.equipo; filled.push('Equipo'); }
       if (p.tipoTrabajo) { document.getElementById('tipoTrabajoBitacora').value = p.tipoTrabajo; filled.push(p.tipoTrabajo); }
       updateVoiceChecklist();
-      toast(filled.length ? `Auto-llenado: ${filled.join(', ')}` : 'No se detectaron datos claros en el texto.');
+      toast(filled.length ? `Auto-llenado: ${filled.join(', ')}` : 'Texto listo.');
+    }
+
+    function renderPhotoGrid(arr, wrapId, gridId, lblId, rmAttr, onRemove) {
+      const wrap = document.getElementById(wrapId);
+      const grid = document.getElementById(gridId);
+      const lbl = document.getElementById(lblId);
+      if (!arr.length) { wrap.classList.add('hidden'); grid.innerHTML = ''; return; }
+      wrap.classList.remove('hidden');
+      lbl.textContent = `${arr.length} foto(s)`;
+      grid.innerHTML = arr.map((src, i) => `
+        <div class="relative bg-white rounded-lg border p-1">
+          <img src="${src}" class="w-full h-24 object-cover rounded" alt="Foto ${i+1}" />
+          <button type="button" ${rmAttr}="${i}" class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-alliance-red text-white text-[9px] font-bold">✕</button>
+        </div>`).join('');
+      grid.querySelectorAll(`[${rmAttr}]`).forEach(b => b.onclick = () => onRemove(Number(b.getAttribute(rmAttr))));
+    }
+
+    function renderPendingPhotos() {
+      renderPhotoGrid(state.pendingPhotos, 'fotoPreviewWrap', 'fotoPreviewGrid', 'fotoCountLbl', 'data-rm-photo', i => {
+        state.pendingPhotos.splice(i, 1); renderPendingPhotos();
+      });
+    }
+
+    function renderPendingEhsPhotos() {
+      renderPhotoGrid(state.pendingEhsPhotos, 'ehsFotosPreviewWrap', 'ehsFotosPreviewGrid', 'ehsFotoCountLbl', 'data-rm-ehs-photo', i => {
+        state.pendingEhsPhotos.splice(i, 1); renderPendingEhsPhotos();
+      });
     }
 
     function compressWithWatermark(file, cb) {
@@ -929,7 +771,7 @@
           ctx.font = `700 ${Math.max(12, Math.round(barH * 0.45))}px Inter, sans-serif`;
           ctx.textBaseline = 'middle';
           ctx.fillText(`ALLIANCE | ${proy} · ${zona} | ${fecha} · ${APP_VERSION}`, 12, canvas.height - barH / 2);
-          cb(canvas.toDataURL('image/jpeg', 0.86));
+          cb(canvas.toDataURL('image/jpeg', 0.85));
         };
         img.src = ev.target.result;
       };
@@ -939,7 +781,6 @@
     async function renderHistorial() {
       const q = (document.getElementById('histSearch').value || '').trim().toLowerCase();
       const proy = document.getElementById('histFilterProy').value;
-      const tipo = document.getElementById('histFilterTipo').value;
       const from = document.getElementById('histDateFrom').value;
       const to = document.getElementById('histDateTo').value;
       const onlyPhoto = document.getElementById('histOnlyPhoto').checked;
@@ -952,7 +793,6 @@
       if (state.histSubTab === 'obra') {
         const rows = state.records.filter(r => {
           if (proy && proy !== 'Todos' && r.proyecto !== proy) return false;
-          if (tipo && tipo !== 'Todos' && r.tipo !== tipo) return false;
           if (from && r.fecha < from) return false;
           if (to && r.fecha > to) return false;
           if (onlyPhoto && !r.photoId && !(Array.isArray(r.photoIds) && r.photoIds.length)) return false;
@@ -962,93 +802,53 @@
         const cards = await Promise.all(rows.map(async r => {
           const ids = Array.isArray(r.photoIds) && r.photoIds.length ? r.photoIds : (r.photoId ? [r.photoId] : []);
           const photos = (await Promise.all(ids.map(id => PhotoDB.get(id)))).filter(Boolean);
-          const photoGrid = photos.length ? `<div class="grid ${photos.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">${photos.map((ph, i) => `<img src="${ph}" class="print-photo rounded-lg border" alt="Evidencia ${i + 1}" />`).join('')}</div>` : '';
-          return `<article class="print-card bg-white rounded-2xl p-3.5 border space-y-2"><div class="flex justify-between gap-2"><div><p class="text-xs font-extrabold text-alliance-navy">${r.proyecto} · ${r.zona}</p><p class="text-[10.5px] text-slate-500">${r.fecha} · ${r.tipo}${r.tipoTrabajo ? ' · ' + r.tipoTrabajo : ''}</p></div><button type="button" data-del-rec="${r.id}" class="no-print px-2 py-1 rounded-lg bg-red-50 text-alliance-red border border-red-200 text-[10px] font-bold">Eliminar</button></div><p class="text-xs">${r.nota || '—'}</p><p class="text-[10.5px] text-slate-500">Cant: ${r.unidades} ${r.unidadTipo} · Pers: ${r.personasAvance || 0} · HrsZ: ${r.horasAvance} / HrsA: ${r.horasAsistencia}${r.equipo ? ' · Equipo: ' + r.equipo : ''}</p>${photoGrid}</article>`;
+          const photoGrid = photos.length ? `<div class="grid ${photos.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">${photos.map((ph, i) => `<img src="${ph}" class="print-photo rounded-lg border" alt="Foto ${i+1}" />`).join('')}</div>` : '';
+          return `<article class="print-card bg-white rounded-2xl p-3 border space-y-1.5"><div class="flex justify-between gap-2"><div><p class="text-xs font-extrabold text-alliance-navy">${r.proyecto} · ${r.zona}</p><p class="text-[10.5px] text-slate-500">${r.fecha} · ${r.tipo}${r.tipoTrabajo ? ' · ' + r.tipoTrabajo : ''}</p></div><button type="button" data-del-rec="${r.id}" class="no-print px-2 py-1 rounded-lg bg-red-50 text-alliance-red border border-red-200 text-[10px] font-bold">Eliminar</button></div><p class="text-xs">${r.nota || '—'}</p><p class="text-[10.5px] text-slate-500">Pers: ${r.personasAvance || 0} · Cant: ${r.unidades} ${r.unidadTipo} · HrsZ: ${r.horasAvance} / HrsA: ${r.horasAsistencia}${r.equipo ? ' · ' + r.equipo : ''}</p>${photoGrid}</article>`;
         }));
-        listEl.innerHTML = cards.join('') || '<div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border">Sin registros de obra.</div>';
+        listEl.innerHTML = cards.join('') || '<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border">Sin registros de obra.</div>';
         listEl.querySelectorAll('[data-del-rec]').forEach(b => b.onclick = () => openConfirmDelete(() => {
           state.records = state.records.filter(x => x.id !== b.dataset.delRec);
-          saveJSON(KEYS.records, state.records);
-          renderHistorial(); syncPersonalEnObra(); toast('Registro eliminado.');
+          saveJSON(KEYS.records, state.records); renderHistorial(); syncKPIs(); toast('Registro eliminado.');
         }));
       } else {
         const rows = state.ehs.filter(r => {
           if (proy && proy !== 'Todos' && r.proyecto !== proy) return false;
           if (from && r.fecha < from) return false;
           if (to && r.fecha > to) return false;
-          if (onlyPhoto && !r.cal1 && !r.cal2) return false;
-          if (q && !`${r.proyecto} ${r.tipo} ${r.nota} ${r.estatusPermiso || ''}`.toLowerCase().includes(q)) return false;
+          const hasPhotos = (Array.isArray(r.fotos) && r.fotos.length > 0) || r.cal1 || r.cal2;
+          if (onlyPhoto && !hasPhotos) return false;
+          if (q && !`${r.proyecto} ${r.tipo} ${r.nota}`.toLowerCase().includes(q)) return false;
           return true;
         });
-        ehsEl.innerHTML = rows.map(r => `<article class="print-card bg-white rounded-2xl p-3.5 border border-emerald-200 space-y-2"><div class="flex justify-between"><div><p class="text-xs font-extrabold text-emerald-950">${r.proyecto} · ${r.tipo}</p><p class="text-[10.5px] text-slate-500">${r.fecha} · Asist: ${r.asistentes} · Faltas: ${r.faltas}</p></div><button type="button" data-del-ehs="${r.id}" class="no-print px-2 py-1 rounded-lg bg-red-50 text-alliance-red border border-red-200 text-[10px] font-bold">Eliminar</button></div><p class="text-xs">${r.nota || ''}</p><div class="grid grid-cols-2 gap-2">${r.cal1 ? `<img src="${r.cal1}" class="print-photo rounded-lg border" alt="Calistenia 1" />` : ''}${r.cal2 ? `<img src="${r.cal2}" class="print-photo rounded-lg border" alt="Calistenia 2" />` : ''}</div></article>`).join('') || '<div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border">Sin registros EHS.</div>';
+        ehsEl.innerHTML = rows.map(r => {
+          const fotos = Array.isArray(r.fotos) && r.fotos.length ? r.fotos : [r.cal1, r.cal2].filter(Boolean);
+          const photoGrid = fotos.length ? `<div class="grid grid-cols-2 gap-2">${fotos.map(src => `<img src="${src}" class="print-photo rounded-lg border" alt="Evidencia EHS" />`).join('')}</div>` : '';
+          return `<article class="print-card bg-white rounded-2xl p-3 border border-emerald-200 space-y-1.5"><div class="flex justify-between"><div><p class="text-xs font-extrabold text-emerald-950">${r.proyecto} · ${r.tipo}</p><p class="text-[10.5px] text-slate-500">${r.fecha} · Asist: ${r.asistentes} · Faltas: ${r.faltas}</p></div><button type="button" data-del-ehs="${r.id}" class="no-print px-2 py-1 rounded-lg bg-red-50 text-alliance-red border border-red-200 text-[10px] font-bold">Eliminar</button></div><p class="text-xs">${r.nota || ''}</p>${photoGrid}</article>`;
+        }).join('') || '<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border">Sin registros EHS.</div>';
         ehsEl.querySelectorAll('[data-del-ehs]').forEach(b => b.onclick = () => openConfirmDelete(() => {
           state.ehs = state.ehs.filter(x => x.id !== b.dataset.delEhs);
-          saveJSON(KEYS.ehs, state.ehs);
-          renderHistorial(); syncPersonalEnObra(); toast('Registro EHS eliminado.');
+          saveJSON(KEYS.ehs, state.ehs); renderHistorial(); syncKPIs(); toast('Registro EHS eliminado.');
         }));
       }
     }
 
-    function renderEHS() {
-      const last = state.ehs[0];
-      document.getElementById('ehsKpiFuerza').textContent = last ? last.asistentes : 0;
-      document.getElementById('ehsKpiBaseChip').textContent = `Base: ${last ? (last.asistentes + last.faltas) : 0}`;
-      document.getElementById('ehsKpiDetenidos').textContent = state.ehs.filter(r => r.estatusPermiso === 'Detenido por cliente').length;
-      document.getElementById('ehsKpiHallazgos').textContent = state.ehs.filter(r => r.tipo === 'Hallazgo / Condición insegura').length;
-      document.getElementById('ehsList').innerHTML = state.ehs.slice(0, 6).map(r => `<article class="bg-white rounded-2xl p-3 border border-emerald-200 text-xs space-y-1"><p class="font-extrabold text-emerald-950">${r.proyecto} · ${r.tipo} (${r.fecha})</p><p class="text-slate-600">${r.nota || '—'}</p></article>`).join('');
-
-      if (typeof Chart !== 'undefined') {
-        const mk = (id, type, data) => {
-          const ctx = document.getElementById(id)?.getContext('2d');
-          if (!ctx) return;
-          state.charts[id]?.destroy();
-          state.charts[id] = new Chart(ctx, { type, data, options: { responsive: true, maintainAspectRatio: false } });
-        };
-        const asist = last ? Number(last.asistentes || 0) : 0;
-        const faltas = last ? Number(last.faltas || 0) : 0;
-        mk('ehsChartDonut', 'doughnut', { labels: ['Asistentes', 'Faltistas'], datasets: [{ data: [asist, faltas], backgroundColor: ['#059669', '#B81D3A'] }] });
-        mk('ehsChartBars', 'bar', { labels: state.ehs.slice(0, 5).map(x => x.fecha.slice(5)).reverse(), datasets: [{ label: 'Asistencia', data: state.ehs.slice(0, 5).map(x => x.asistentes).reverse(), backgroundColor: '#001B54' }] });
-      }
-    }
-
-    function renderSemaforo() {
-      const proy = document.getElementById('semaforoProyecto').value || state.projects[0]?.name;
-      const cfg = state.baselines[proy] || { targetPct: 0, planHours: 0, curveS: [0,0,0,0,0,0], zones: {} };
-      document.getElementById('semaforoProjectLbl').textContent = proy;
-      document.getElementById('semKpiAvance').textContent = `${Number(cfg.targetPct || 0).toFixed(1)}%`;
-      document.getElementById('semKpiHoras').textContent = `${cfg.planHours || 0} h`;
-      document.getElementById('semKpiRestantes').textContent = `${Math.max(0, Math.round((cfg.planHours || 0) * (1 - (cfg.targetPct || 0) / 100)))} h`;
-
-      const entries = Object.entries(cfg.zones || {});
-      document.getElementById('semaforoPartidasWrap').innerHTML = entries.map(([k, v]) => `<div class="bg-white rounded-xl p-3 border flex justify-between"><span class="text-xs font-bold text-alliance-navy">${k}</span><span class="text-xs font-extrabold ${v>=80?'text-emerald-700':v>=45?'text-amber-600':'text-alliance-red'}">${v}%</span></div>`).join('');
-
-      if (typeof Chart !== 'undefined') {
-        const mk = (id, type, data) => {
-          const ctx = document.getElementById(id)?.getContext('2d');
-          if (!ctx) return;
-          state.charts[id]?.destroy();
-          state.charts[id] = new Chart(ctx, { type, data, options: { responsive: true, maintainAspectRatio: false } });
-        };
-        mk('chartCurvaS', 'line', { labels: ['S1','S2','S3','S4','S5','S6'], datasets: [{ label: `Curva S — ${proy}`, data: cfg.curveS, borderColor: '#001B54', tension: 0.3 }] });
-        mk('chartAvanceZonas', 'bar', { labels: entries.map(e => e[0]), datasets: [{ label: '% Avance', data: entries.map(e => e[1]), backgroundColor: '#B81D3A' }] });
-        mk('chartEstados', 'doughnut', { labels: ['Meta', 'Atención', 'Crítico'], datasets: [{ data: [entries.filter(e=>e[1]>=80).length, entries.filter(e=>e[1]>=45&&e[1]<80).length, entries.filter(e=>e[1]<45).length], backgroundColor: ['#059669','#d97706','#B81D3A'] }] });
-      }
-    }
-
-    function renderResumen() {
-      const days = ['Vie','Sáb','Dom','Lun','Mar','Mié','Jue'];
-      const sun = document.getElementById('chkSundayWorked').checked;
-      document.getElementById('weeklyStrip').innerHTML = days.map((d, i) => `<div class="rounded-lg border py-1.5 text-[10px] font-bold ${(i===2 && !sun)?'bg-slate-100 text-slate-400':'bg-emerald-50 text-emerald-900 border-emerald-200'}">${d}</div>`).join('');
-      document.getElementById('kpiTotal').textContent = state.records.length;
-      document.getElementById('kpiIncAbiertas').textContent = state.records.filter(r => /Incidencia|Clima/i.test(r.tipo)).length;
-      document.getElementById('kpiHorasMuertas').textContent = state.records.reduce((a, r) => a + Number(r.horasTM || 0), 0).toFixed(1);
-    }
-
-    function buildDTPR() {
+    function buildWPRCeldasRojas() {
       const proy = document.getElementById('proyecto').value;
       const rows = state.records.filter(r => r.proyecto === proy);
-      return [`ALLIANCE SPECIALIZED SYSTEMS — DTPR (${APP_VERSION})`, `Proyecto: ${proy}`, `Registros: ${rows.length}`, '----------------------------------------',
-        ...rows.map(r => `[${r.fecha}] ${r.zona} | ${r.tipo} | Cant: ${r.unidades} ${r.unidadTipo} | HrsZ: ${r.horasAvance}/HrsA: ${r.horasAsistencia} | ${r.nota}`)
+      const ehsRows = state.ehs.filter(r => r.proyecto === proy);
+      const totalHrsZ = rows.reduce((a, r) => a + Number(r.horasAvance || 0), 0);
+      const totalHrsA = rows.reduce((a, r) => a + Number(r.horasAsistencia || 0), 0);
+      return [
+        `ALLIANCE SPECIALIZED SYSTEMS — WPR CELDAS ROJAS (CFR337-1.0 / CFR24-9.0 / CFR317-2.0) [${APP_VERSION}]`,
+        `Proyecto: ${proy}`,
+        `Registros Obra: ${rows.length} | Hrs Zona: ${totalHrsZ} | Hrs Asist.: ${totalHrsA} | Dif: ${(totalHrsZ - totalHrsA).toFixed(2)}`,
+        `Registros Seguridad/Asistencia: ${ehsRows.length}`,
+        '========================================',
+        '--- AVANCE DE OBRA ---',
+        ...rows.map(r => `[${r.fecha}] ${r.zona} | ${r.tipo} | Pers: ${r.personasAvance || 0} | Cant: ${r.unidades} ${r.unidadTipo} | HrsZ: ${r.horasAvance} / HrsA: ${r.horasAsistencia} | ${r.tipoTrabajo || 'Normal'} | ${r.nota}`),
+        '',
+        '--- ASISTENCIAS SEGURIDAD (EHS) ---',
+        ...ehsRows.map(e => `[${e.fecha}] ${e.tipo} | Asist: ${e.asistentes} | Faltas: ${e.faltas} | ${e.nota || '—'}`)
       ].join('\n');
     }
 
@@ -1058,6 +858,33 @@
       const a = Object.assign(document.createElement('a'), { href: url, download: name });
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
       toast(`Descargado: ${name}`);
+    }
+
+    function generateEHSClientReport() {
+      const proy = document.getElementById('ehsProyecto').value || 'Todos';
+      const fecha = document.getElementById('ehsFecha').value || new Date().toISOString().slice(0, 10);
+      const rows = state.ehs.filter(r => r.proyecto === proy);
+      const latest = rows.find(r => r.fecha === fecha) || rows[0] || { asistentes: Number(document.getElementById('ehsTotalPers').value || 0), faltas: Number(document.getElementById('ehsFaltas').value || 0), fecha, nota: '' };
+      const base = Number(latest.asistentes || 0) + Number(latest.faltas || 0);
+      const roster = (state.rosters[proy] || []).slice(0, 120);
+      const allPhotos = [];
+      state.pendingEhsPhotos.forEach(src => allPhotos.push({ fecha, src }));
+      rows.slice(0, 5).forEach(r => {
+        const fs = Array.isArray(r.fotos) && r.fotos.length ? r.fotos : [r.cal1, r.cal2].filter(Boolean);
+        fs.forEach(src => allPhotos.push({ fecha: r.fecha, src }));
+      });
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) return toast('Permite ventanas emergentes para el PDF.');
+      win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte EHS - ${proy}</title>
+        <style>body{font-family:Arial,sans-serif;color:#1e293b;margin:24px}.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #B81D3A;padding-bottom:10px;margin-bottom:16px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center;background:#f8fafc}.kpi .v{font-size:22px;font-weight:800;color:#001B54}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#001B54;color:#fff}.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.photo-box{border:1px solid #cbd5e1;border-radius:8px;padding:6px;text-align:center;page-break-inside:avoid}.photo-box img{max-width:100%;max-height:220px;object-fit:contain}.ftr{margin-top:20px;font-size:10px;color:#64748b;text-align:center;border-top:1px solid #e2e8f0;padding-top:8px}</style></head><body>
+        <div class="hdr"><div><strong style="font-size:18px;color:#001B54;">Alliance <span style="color:#B81D3A;">Specialized</span> Systems</strong><div style="font-size:10px;color:#B81D3A;font-weight:700;letter-spacing:1.4px;">FIRE PROTECTION &amp; SECURITY</div></div><div style="text-align:right;"><div style="font-weight:800;color:#001B54;font-size:14px;">REPORTE EHS (CLIENTE)</div><div style="font-size:11px;color:#475569;">${proy} · ${latest.fecha}</div></div></div>
+        <div class="kpis"><div class="kpi"><div style="font-size:10px;font-weight:700;color:#64748b;">ASISTENTES</div><div class="v">${latest.asistentes || 0}</div></div><div class="kpi"><div style="font-size:10px;font-weight:700;color:#64748b;">BASE</div><div class="v">${base}</div></div><div class="kpi"><div style="font-size:10px;font-weight:700;color:#64748b;">FALTAS</div><div class="v" style="color:#B81D3A;">${latest.faltas || 0}</div></div></div>
+        <table><thead><tr><th>Fecha</th><th>Categoría</th><th>Asist.</th><th>Faltas</th><th>Observaciones</th></tr></thead><tbody>${rows.slice(0, 15).map(r => `<tr><td>${r.fecha}</td><td>${r.tipo}</td><td>${r.asistentes}</td><td>${r.faltas}</td><td>${r.nota || '—'}</td></tr>`).join('') || '<tr><td colspan="5">Sin registros EHS.</td></tr>'}</tbody></table>
+        ${roster.length ? `<h3 style="font-size:12px;color:#001B54;">Lista de personal (${roster.length})</h3><p style="font-size:11px;">${roster.join(' · ')}</p>` : ''}
+        ${allPhotos.length ? `<h3 style="font-size:12px;color:#001B54;">Fotografías (${allPhotos.length})</h3><div class="photos">${allPhotos.map(p => `<div class="photo-box"><img src="${p.src}" /><div style="font-size:10px;color:#475569;margin-top:4px;">${p.fecha}</div></div>`).join('')}</div>` : ''}
+        <div class="ftr">Alliance WPR Campo ${APP_VERSION} · Creado por Gonzalo Galindo Rodríguez</div>
+        <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+      win.document.close();
     }
 
     async function pushCloudBackup(silent = false) {
@@ -1076,23 +903,14 @@
       }
       const fotosEHSNuevas = [];
       state.ehs.slice(0, 10).forEach(r => {
-        if (r.cal1) fotosEHSNuevas.push({ id: `${r.id}_c1`, fecha: r.fecha, proyecto: r.proyecto, tipo: 'Calistenia1', dataUrl: r.cal1 });
-        if (r.cal2) fotosEHSNuevas.push({ id: `${r.id}_c2`, fecha: r.fecha, proyecto: r.proyecto, tipo: 'Calistenia2', dataUrl: r.cal2 });
+        const fs = Array.isArray(r.fotos) && r.fotos.length ? r.fotos : [r.cal1, r.cal2].filter(Boolean);
+        fs.forEach((dataUrl, i) => fotosEHSNuevas.push({ id: `${r.id}_f${i}`, fecha: r.fecha, proyecto: r.proyecto, tipo: 'EHS', dataUrl }));
       });
       try {
         await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            version: APP_VERSION,
-            records: state.records,
-            ehsRecords: state.ehs,
-            materialReceipts: state.materials,
-            tasks: state.tasks,
-            baselines: state.baselines,
-            fotosObraNuevas,
-            fotosEHSNuevas
-          })
+          body: JSON.stringify({ version: APP_VERSION, records: state.records, ehsRecords: state.ehs, materialReceipts: state.materials, fotosObraNuevas, fotosEHSNuevas })
         });
         document.getElementById('lastCloudBackupLbl').textContent = `Enviado ${new Date().toLocaleTimeString()}`;
         if (!silent) toast('Respaldo enviado a Puente.gs.');
@@ -1110,10 +928,8 @@
         b.classList.toggle('font-bold', active);
         b.classList.toggle('text-slate-400', !active);
       });
-      if (tab === 'historial') renderHistorial();
-      if (tab === 'seguridad') renderEHS();
-      if (tab === 'semaforo') { renderSemaforo(); renderResumen(); }
-      if (tab === 'exportar') document.getElementById('geminiOutput').value = buildDTPR();
+      if (tab === 'wpr') { syncKPIs(); renderHistorial(); document.getElementById('geminiOutput').value = buildWPRCeldasRojas(); }
+      if (tab === 'seguridad') syncKPIs();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1122,24 +938,40 @@
       document.getElementById('ehsFecha').value = today;
       document.getElementById('cloudUrlInput').value = localStorage.getItem(KEYS.cloudUrl) || '';
       document.getElementById('chkAutoCloud').checked = localStorage.getItem(KEYS.autoCloud) === '1';
-      if (new Date().getDay() === 5) document.getElementById('fridayCutoffBanner').classList.remove('hidden');
 
       populateProjectSelects();
-      syncTypeAccordion();
-      syncPersonalEnObra();
-      updateHoursDiff();
+      syncTipoPillsUI();
+      syncEhsPillsUI();
+      syncKPIs();
       updateVoiceChecklist();
-      updatePendingCounters();
       if (window.lucide) lucide.createIcons();
 
       document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-      document.getElementById('proyecto').onchange = () => { populateZones(); syncPersonalEnObra(); };
-      document.getElementById('fecha').onchange = syncPersonalEnObra;
-      document.getElementById('tipo').onchange = syncTypeAccordion;
-      document.getElementById('horasAvance').oninput = updateHoursDiff;
-      document.getElementById('horasAsistencia').oninput = updateHoursDiff;
-      document.getElementById('btnDismissFridayBanner').onclick = () => document.getElementById('fridayCutoffBanner').classList.add('hidden');
+      document.getElementById('proyecto').onchange = () => { populateZones(); syncKPIs(); };
+      document.getElementById('fecha').onchange = syncKPIs;
 
+      // Botones de modo en Capturar
+      document.querySelectorAll('.tipo-pill').forEach(b => b.onclick = () => {
+        document.getElementById('tipo').value = b.dataset.tipo;
+        syncTipoPillsUI();
+      });
+
+      // Botón Nuevo rápido
+      document.getElementById('btnNewCapture').onclick = () => {
+        ['nota', 'personasAvance', 'unidades', 'horasAvance', 'horasAsistencia', 'equipo', 'personasTM', 'horasTM', 'matProveedor', 'matOC', 'matFactura'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.value = '';
+        });
+        state.pendingPhotos = []; renderPendingPhotos(); updateVoiceChecklist();
+        toast('Listo para nuevo registro.');
+      };
+
+      // Chips de categoría en Seguridad
+      document.querySelectorAll('.ehs-pill').forEach(b => b.onclick = () => {
+        document.getElementById('ehsTipo').value = b.dataset.ehstipo;
+        syncEhsPillsUI();
+      });
+
+      // Rol SUP / EHS
       document.getElementById('btnRoleSwitch').onclick = () => {
         if (state.role === 'SUP') {
           state.role = 'EHS';
@@ -1163,77 +995,64 @@
         } else document.getElementById('adminPinError').classList.remove('hidden');
       };
 
-      document.getElementById('btnQuickClima').onclick = () => {
-        document.getElementById('tipo').value = 'Clima / Fuerza mayor';
-        syncTypeAccordion();
-        document.getElementById('horasAvance').value = 0;
-        document.getElementById('horasAsistencia').value = 0;
-        updateHoursDiff();
-        toast('Registro rápido de lluvia/fuerza mayor (0 hrs).');
+      // Dictado continuo con borde rojo interactivo
+      let activeVoiceRec = null;
+      let voiceManualStop = false;
+      document.getElementById('btnVoice').onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return toast('Dictado no soportado. Usa Chrome.');
+        const btn = document.getElementById('btnVoice');
+        const lbl = document.getElementById('btnVoiceLabel');
+        const notaEl = document.getElementById('nota');
+        if (activeVoiceRec) { voiceManualStop = true; try { activeVoiceRec.stop(); } catch {} return; }
+        try {
+          voiceManualStop = false;
+          const rec = new SR();
+          activeVoiceRec = rec;
+          rec.lang = 'es-MX';
+          rec.continuous = true;
+          rec.interimResults = true;
+          const baseText = (notaEl.value || '').trim();
+          rec.onstart = () => {
+            btn.classList.add('pulse-rec');
+            notaEl.classList.add('border-alliance-red', 'bg-red-50/30');
+            lbl.textContent = 'Escuchando... (toca para detener)';
+          };
+          rec.onresult = e => {
+            let sessionFinal = '', interim = '';
+            for (let i = 0; i < e.results.length; i++) {
+              const t = e.results[i][0].transcript;
+              if (e.results[i].isFinal) sessionFinal += t + ' '; else interim += t;
+            }
+            const combined = [baseText, (sessionFinal + interim).trim()].filter(Boolean).join(' ').trim();
+            if (combined) { notaEl.value = combined; updateVoiceChecklist(); }
+          };
+          rec.onerror = err => {
+            if (err?.error === 'not-allowed') { voiceManualStop = true; toast('Permiso de micrófono denegado.'); }
+          };
+          rec.onend = () => {
+            if (!voiceManualStop && activeVoiceRec === rec) { try { rec.start(); return; } catch {} }
+            activeVoiceRec = null; voiceManualStop = false;
+            btn.classList.remove('pulse-rec');
+            notaEl.classList.remove('border-alliance-red', 'bg-red-50/30');
+            lbl.textContent = 'Dictar por voz (es-MX)';
+            const txt = notaEl.value.trim();
+            if (txt) applyVoice(txt);
+          };
+          rec.start();
+        } catch { activeVoiceRec = null; toast('No se pudo iniciar el micrófono.'); }
       };
+
       document.getElementById('btnAutoFillVoice').onclick = () => applyVoice(document.getElementById('nota').value);
       document.getElementById('btnClearNota').onclick = () => { document.getElementById('nota').value = ''; updateVoiceChecklist(); };
       ['nota', 'personasAvance', 'unidades', 'horasAvance', 'horasAsistencia', 'equipo', 'tipoTrabajoBitacora'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', updateVoiceChecklist);
       });
-      let activeVoiceRec = null;
-      document.getElementById('btnVoice').onclick = () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return toast('Dictado no soportado en este navegador. Usa Chrome.');
-        const btn = document.getElementById('btnVoice');
-        const lbl = document.getElementById('btnVoiceLabel');
-        if (activeVoiceRec) {
-          try { activeVoiceRec.stop(); } catch {}
-          return;
-        }
-        try {
-          const rec = new SR();
-          activeVoiceRec = rec;
-          rec.lang = 'es-MX';
-          rec.continuous = false;
-          rec.interimResults = true;
-          let finalTxt = '';
-          rec.onstart = () => {
-            btn.classList.add('pulse-rec');
-            if (lbl) lbl.textContent = 'Escuchando... (toca para detener)';
-          };
-          rec.onresult = e => {
-            let interim = '';
-            for (let i = e.resultIndex; i < e.results.length; i++) {
-              const t = e.results[i][0].transcript;
-              if (e.results[i].isFinal) finalTxt += t + ' ';
-              else interim += t;
-            }
-            const combined = (finalTxt + interim).trim();
-            if (combined) {
-              document.getElementById('nota').value = combined;
-              updateVoiceChecklist();
-            }
-          };
-          rec.onerror = err => {
-            if (err && err.error === 'not-allowed') toast('Permiso de micrófono denegado.');
-            else if (err && err.error === 'no-speech') toast('No se escuchó voz. Intenta de nuevo.');
-            else toast('Error de dictado: ' + (err?.error || 'desconocido'));
-          };
-          rec.onend = () => {
-            activeVoiceRec = null;
-            btn.classList.remove('pulse-rec');
-            if (lbl) lbl.textContent = 'Dictar por voz (es-MX)';
-            const txt = document.getElementById('nota').value.trim();
-            if (txt) applyVoice(txt);
-          };
-          rec.start();
-        } catch (err) {
-          activeVoiceRec = null;
-          toast('No se pudo iniciar el micrófono.');
-        }
-      };
 
+      // Fotos múltiples Capturar
       const handleAddFotos = fileList => {
-        Array.from(fileList || []).forEach(f => {
-          compressWithWatermark(f, url => { state.pendingPhotos.push(url); renderPendingPhotos(); });
-        });
+        Array.from(fileList || []).forEach(f => compressWithWatermark(f, url => { state.pendingPhotos.push(url); renderPendingPhotos(); }));
       };
       document.getElementById('btnFotoCam').onclick = () => document.getElementById('fotoCamInput').click();
       document.getElementById('fotoCamInput').onchange = e => { handleAddFotos(e.target.files); e.target.value = ''; };
@@ -1241,20 +1060,9 @@
       document.getElementById('fotoInput').onchange = e => { handleAddFotos(e.target.files); e.target.value = ''; };
       document.getElementById('btnRemoveAllFotos').onclick = () => { state.pendingPhotos = []; renderPendingPhotos(); };
 
-      document.getElementById('btnMatFacturaOCR').onclick = () => document.getElementById('matFacturaInput').click();
-      document.getElementById('matFacturaInput').onchange = async e => {
-        const f = e.target.files?.[0]; if (!f || !window.Tesseract) return;
-        const st = document.getElementById('matOcrStatus'); st.textContent = 'Leyendo factura...'; st.classList.remove('hidden');
-        try {
-          const { data } = await Tesseract.recognize(f, 'spa+eng');
-          const mFac = (data.text || '').match(/(?:factura|folio|inv)[:\s#-]*([A-Z0-9-]{4,})/i);
-          if (mFac) document.getElementById('matFactura').value = mFac[1];
-          st.textContent = 'OCR factura completado.';
-        } catch { st.textContent = 'No se pudo leer OCR.'; }
-      };
-
+      // Guardar registro Capturar
       document.getElementById('btnGuardar').onclick = async () => {
-        if (state.role === 'EHS') return toast('Modo EHS: solo lectura en Captura.');
+        if (state.role === 'EHS') return toast('Modo EHS: solo lectura en Capturar.');
         const rec = {
           id: 'rec_' + Date.now(),
           proyecto: document.getElementById('proyecto').value,
@@ -1262,14 +1070,16 @@
           tipo: document.getElementById('tipo').value,
           zona: document.getElementById('zona').value,
           nota: document.getElementById('nota').value.trim(),
+          personasAvance: Number(document.getElementById('personasAvance').value || 0),
           unidades: Number(document.getElementById('unidades').value || 0),
           unidadTipo: document.getElementById('unidadTipo').value,
-          personasAvance: Number(document.getElementById('personasAvance').value || 0),
           horasAvance: Number(document.getElementById('horasAvance').value || 0),
           horasAsistencia: Number(document.getElementById('horasAsistencia').value || 0),
           horasTM: Number(document.getElementById('horasTM').value || 0),
           equipo: document.getElementById('equipo').value.trim(),
           tipoTrabajo: document.getElementById('tipoTrabajoBitacora').value,
+          pncSFR311: Boolean(document.getElementById('chkPNC')?.checked),
+          cambioCFR216: Boolean(document.getElementById('chkCFR216')?.checked),
           photoId: '',
           photoIds: []
         };
@@ -1285,72 +1095,60 @@
           state.materials.unshift({ id: 'mat_' + Date.now(), fecha: rec.fecha, proyecto: rec.proyecto, proveedor: document.getElementById('matProveedor').value.trim(), oc: document.getElementById('matOC').value.trim(), factura: document.getElementById('matFactura').value.trim() });
           saveJSON(KEYS.materials, state.materials);
         }
-        
-        state.pendingPhotos = [];
-        renderPendingPhotos();
-        
-        syncPersonalEnObra(); updatePendingCounters();
+        state.pendingPhotos = []; renderPendingPhotos(); syncKPIs();
         toast('Registro guardado.');
         if (document.getElementById('chkAutoCloud').checked) pushCloudBackup(true);
       };
 
-      
-
-      const updateHistSubTabUI = () => {
-        const bObra = document.getElementById('histSubTabObra');
-        const bEhs = document.getElementById('histSubTabEHS');
-        const isObra = state.histSubTab === 'obra';
-        bObra.className = isObra ? 'py-2 rounded-xl text-xs font-extrabold bg-alliance-navy text-white transition-all' : 'py-2 rounded-xl text-xs font-bold text-slate-600 bg-transparent hover:bg-slate-100 transition-all';
-        bEhs.className = !isObra ? 'py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white transition-all' : 'py-2 rounded-xl text-xs font-bold text-emerald-800 bg-transparent hover:bg-emerald-50 transition-all';
-        document.getElementById('histFilterTipo').classList.toggle('hidden', !isObra);
-      };
-      document.getElementById('histSubTabObra').onclick = () => { state.histSubTab = 'obra'; updateHistSubTabUI(); renderHistorial(); };
-      document.getElementById('histSubTabEHS').onclick = () => { state.histSubTab = 'ehs'; updateHistSubTabUI(); renderHistorial(); };
-      updateHistSubTabUI();
-      document.getElementById('histSearchForm').onsubmit = e => { e.preventDefault(); const tr = document.getElementById('histSearchTrace'); tr.textContent = `Criterio: "${document.getElementById('histSearch').value.trim()||'(todos)'}" · Origen: ${state.origin}`; tr.classList.remove('hidden'); renderHistorial(); };
-      ['histFilterProy','histFilterTipo','histDateFrom','histDateTo','histOnlyPhoto'].forEach(id => document.getElementById(id).onchange = renderHistorial);
-      document.getElementById('btnHistClearFilters').onclick = () => { ['histSearch','histDateFrom','histDateTo'].forEach(id => document.getElementById(id).value = ''); document.getElementById('histFilterProy').value = 'Todos'; document.getElementById('histFilterTipo').value = 'Todos'; document.getElementById('histOnlyPhoto').checked = false; renderHistorial(); };
-      document.getElementById('btnHistPrint').onclick = () => {
-        const isEhs = state.histSubTab === 'ehs';
-        document.getElementById('printDocTitle').textContent = isEhs ? 'HISTORIAL DE SEGURIDAD (EHS)' : 'HISTORIAL DE OBRA (SUPERVISIÓN)';
-        document.getElementById('printObraMeta').textContent = `Proyecto: ${document.getElementById('histFilterProy').value || 'Todos'} · Impreso: ${new Date().toLocaleDateString('es-MX')}`;
-        document.getElementById('histList').classList.toggle('hidden', isEhs);
-        document.getElementById('histEHSList').classList.toggle('hidden', !isEhs);
-        window.print();
-      };
-      document.getElementById('btnLimpiarSemana').onclick = () => openConfirmDelete(() => { state.records = []; saveJSON(KEYS.records, []); renderHistorial(); syncPersonalEnObra(); toast('Semana limpiada.'); });
-      document.getElementById('btnHistImport').onclick = () => document.getElementById('importJSONInput').click();
-      document.getElementById('importJSONInput').onchange = e => {
-        const f = e.target.files?.[0]; if (!f) return;
-        const r = new FileReader(); r.onload = ev => {
-          try { const d = JSON.parse(ev.target.result); if (Array.isArray(d.records)) state.records = d.records; if (Array.isArray(d.ehsRecords)) state.ehs = d.ehsRecords; saveJSON(KEYS.records, state.records); saveJSON(KEYS.ehs, state.ehs); renderHistorial(); toast('JSON importado.'); } catch { toast('JSON inválido.'); }
-        }; r.readAsText(f);
-      };
-
-      document.getElementById('ehsTipo').onchange = () => {
-        const t = document.getElementById('ehsTipo').value;
-        document.getElementById('ehs-fields-ptw').classList.toggle('hidden', !t.includes('PTW'));
-        document.getElementById('ehs-fields-hallazgo').classList.toggle('hidden', !t.includes('Hallazgo'));
-      };
+      // Seguridad: Lista de personal + archivo base + OCR + Fotografías múltiples
       const renderRoster = names => {
         const l = document.getElementById('ehsNominalList');
-        l.innerHTML = names.map(n => `<div class="flex items-center gap-2 bg-white p-1.5 rounded-lg border"><input type="checkbox" class="r-check accent-emerald-700" checked /><input type="text" class="r-name flex-1 text-xs bg-transparent" value="${String(n).replace(/"/g,'&quot;')}" /></div>`).join('');
+        l.innerHTML = names.map(n => `<div class="flex items-center gap-1.5 bg-white p-1.5 rounded-lg border"><input type="checkbox" class="r-check accent-emerald-700 shrink-0" checked /><input type="text" class="r-name flex-1 min-w-0 text-xs bg-transparent" value="${String(n).replace(/"/g,'&quot;')}" placeholder="Nombre" /><input type="text" class="r-comp w-24 text-[10.5px] bg-slate-50 border rounded px-1.5 py-0.5 text-slate-600" placeholder="Compañía" value="Alliance" /></div>`).join('');
         document.getElementById('ehsNominalWrap').classList.remove('hidden');
-        const upd = () => { const all = l.querySelectorAll('.r-check').length; const ok = l.querySelectorAll('.r-check:checked').length; document.getElementById('rosterDiffLbl').textContent = `Asistentes: ${ok} · Faltistas: ${Math.max(0,all-ok)}`; };
+        const upd = () => { const all = l.querySelectorAll('.r-check').length; const ok = l.querySelectorAll('.r-check:checked').length; document.getElementById('rosterDiffLbl').textContent = `Asistentes: ${ok} · Faltistas: ${Math.max(0, all - ok)}`; };
         l.querySelectorAll('.r-check').forEach(c => c.onchange = upd); upd();
       };
       document.getElementById('btnLoadBaseRoster').onclick = () => renderRoster(state.rosters[document.getElementById('ehsProyecto').value] || []);
       document.getElementById('btnAddRosterRow').onclick = () => renderRoster([...Array.from(document.querySelectorAll('#ehsNominalList .r-name')).map(i => i.value), '']);
       document.getElementById('btnConfirmRoster').onclick = () => {
         const rows = Array.from(document.querySelectorAll('#ehsNominalList > div'));
-        const ok = rows.filter(r => r.querySelector('.r-check').checked).length;
-        const falt = Math.max(0, rows.length - ok);
-        const proy = document.getElementById('ehsProyecto').value;
-        state.rosters[proy] = rows.map(r => r.querySelector('.r-name').value.trim()).filter(Boolean);
+        const detail = rows.map(r => ({
+          nombre: r.querySelector('.r-name').value.trim(),
+          compania: r.querySelector('.r-comp')?.value.trim() || 'Alliance / Contratista',
+          asistio: r.querySelector('.r-check').checked
+        })).filter(x => x.nombre);
+        const ok = detail.filter(x => x.asistio).length;
+        const falt = Math.max(0, detail.length - ok);
+        state.lastRosterDetail = detail;
+        state.rosters[document.getElementById('ehsProyecto').value] = detail.map(x => x.nombre);
         saveJSON(KEYS.rosters, state.rosters);
-        document.getElementById('ehsTotalPers').value = ok; document.getElementById('ehsBasePers').value = rows.length; document.getElementById('ehsFaltas').value = falt;
+        document.getElementById('ehsTotalPers').value = ok; document.getElementById('ehsBasePers').value = detail.length; document.getElementById('ehsFaltas').value = falt;
         document.getElementById('ehsNominalList').innerHTML = ''; document.getElementById('ehsNominalWrap').classList.add('hidden');
-        syncPersonalEnObra(); toast(`Padrón confirmado: ${ok} asist., ${falt} faltistas.`);
+        syncKPIs(); toast(`Lista confirmada: ${ok} asist., ${falt} faltas.`);
+      };
+      document.getElementById('btnImportBaseRosterFile').onclick = () => document.getElementById('ehsBaseFileInput').click();
+      document.getElementById('ehsBaseFileInput').onchange = e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const raw = String(ev.target.result || '').trim();
+            let names = [];
+            if (f.name.toLowerCase().endsWith('.json')) {
+              const d = JSON.parse(raw);
+              if (Array.isArray(d)) names = d.map(x => typeof x === 'string' ? x : (x?.nombre || x?.name || '')).filter(Boolean);
+              else if (Array.isArray(d.roster)) names = d.roster.map(x => typeof x === 'string' ? x : (x?.nombre || x?.name || '')).filter(Boolean);
+              else if (Array.isArray(d.nombres)) names = d.nombres.map(String).filter(Boolean);
+            } else {
+              names = raw.split(/\r?\n/).map(line => line.split(',')[0].replace(/^["']|["']$/g, '').trim()).filter(n => n.length > 2 && !/^(nombre|personal|trabajador|name)$/i.test(n));
+            }
+            if (!names.length) return toast('Sin nombres en el archivo.');
+            state.rosters[document.getElementById('ehsProyecto').value] = names;
+            saveJSON(KEYS.rosters, state.rosters);
+            renderRoster(names); toast(`Base cargada: ${names.length} personas.`);
+          } catch { toast('Usa .csv, .txt o .json válido.'); }
+        };
+        r.readAsText(f); e.target.value = '';
       };
       document.getElementById('btnEhsFotoLista').onclick = () => document.getElementById('ehsFotoListaInput').click();
       document.getElementById('ehsFotoListaInput').onchange = async e => {
@@ -1359,122 +1157,93 @@
         const { data } = await Tesseract.recognize(f, 'spa');
         renderRoster((data.text || '').split(/\r?\n/).map(s => s.trim()).filter(s => s.length > 4).slice(0, 40));
       };
-      const bindCal = (b, i, p, k) => { document.getElementById(b).onclick = () => document.getElementById(i).click(); document.getElementById(i).onchange = e => { const f = e.target.files?.[0]; if (!f) return; compressWithWatermark(f, url => { state[k] = url; const img = document.getElementById(p); img.src = url; img.classList.remove('hidden'); }); }; };
-      bindCal('btnEhsCal1','ehsCal1Input','ehsCal1Preview','cal1Data'); bindCal('btnEhsCal2','ehsCal2Input','ehsCal2Preview','cal2Data');
+
+      // Fotografías múltiples Seguridad
+      document.getElementById('btnEhsFotos').onclick = () => document.getElementById('ehsFotosInput').click();
+      document.getElementById('ehsFotosInput').onchange = e => {
+        Array.from(e.target.files || []).forEach(f => compressWithWatermark(f, url => { state.pendingEhsPhotos.push(url); renderPendingEhsPhotos(); }));
+        e.target.value = '';
+      };
+      document.getElementById('btnRemoveAllEhsFotos').onclick = () => { state.pendingEhsPhotos = []; renderPendingEhsPhotos(); };
+
       document.getElementById('btnGuardarEHS').onclick = () => {
         state.ehs.unshift({
           id: 'ehs_' + Date.now(), proyecto: document.getElementById('ehsProyecto').value, fecha: document.getElementById('ehsFecha').value,
-          tipo: document.getElementById('ehsTipo').value, asistentes: Number(document.getElementById('ehsTotalPers').value||0), faltas: Number(document.getElementById('ehsFaltas').value||0),
-          estatusPermiso: document.getElementById('ehsPermisoEstatus').value, nota: document.getElementById('ehsNota').value.trim(), cal1: state.cal1Data, cal2: state.cal2Data
+          tipo: document.getElementById('ehsTipo').value, asistentes: Number(document.getElementById('ehsTotalPers').value || 0), faltas: Number(document.getElementById('ehsFaltas').value || 0),
+          nivelEscalamiento: document.getElementById('ehsTipo').value.includes('Hallazgo') ? document.getElementById('ehsNivel').value : '',
+          nota: document.getElementById('ehsNota').value.trim(), rosterDetail: Array.isArray(state.lastRosterDetail) ? [...state.lastRosterDetail] : [],
+          fotos: [...state.pendingEhsPhotos]
         });
-        saveJSON(KEYS.ehs, state.ehs); state.cal1Data = ''; state.cal2Data = '';
-        document.getElementById('ehsCal1Preview').classList.add('hidden'); document.getElementById('ehsCal2Preview').classList.add('hidden');
-        renderEHS(); syncPersonalEnObra(); toast('Registro EHS guardado.');
+        saveJSON(KEYS.ehs, state.ehs);
+        state.pendingEhsPhotos = []; renderPendingEhsPhotos();
+        syncKPIs(); toast('Registro de Seguridad guardado.');
       };
-function generateEHSClientReport() {
-        const proy = document.getElementById('ehsProyecto').value || 'Todos';
+      document.getElementById('btnEHSPDF').onclick = generateEHSClientReport;
+
+      // WPR / Historial
+      const updateHistSubTabUI = () => {
+        const bObra = document.getElementById('histSubTabObra');
+        const bEhs = document.getElementById('histSubTabEHS');
+        const isObra = state.histSubTab === 'obra';
+        bObra.className = isObra ? 'py-2 rounded-xl text-xs font-extrabold bg-alliance-navy text-white transition-all' : 'py-2 rounded-xl text-xs font-bold text-slate-600 bg-transparent hover:bg-slate-100 transition-all';
+        bEhs.className = !isObra ? 'py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white transition-all' : 'py-2 rounded-xl text-xs font-bold text-emerald-800 bg-transparent hover:bg-emerald-50 transition-all';
+      };
+      document.getElementById('histSubTabObra').onclick = () => { state.histSubTab = 'obra'; updateHistSubTabUI(); renderHistorial(); };
+      document.getElementById('histSubTabEHS').onclick = () => { state.histSubTab = 'ehs'; updateHistSubTabUI(); renderHistorial(); };
+      updateHistSubTabUI();
+      ['histSearch', 'histFilterProy', 'histDateFrom', 'histDateTo', 'histOnlyPhoto'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(id === 'histSearch' ? 'input' : 'change', renderHistorial);
+      });
+      document.getElementById('btnHistClearFilters').onclick = () => { ['histSearch', 'histDateFrom', 'histDateTo'].forEach(id => document.getElementById(id).value = ''); document.getElementById('histFilterProy').value = 'Todos'; document.getElementById('histOnlyPhoto').checked = false; renderHistorial(); };
+      document.getElementById('btnLimpiarSemana').onclick = () => openConfirmDelete(() => { state.records = []; saveJSON(KEYS.records, []); renderHistorial(); syncKPIs(); toast('Semana limpiada.'); });
+
+      document.getElementById('btnPrintQuick').onclick = () => {
+        const isEhs = state.histSubTab === 'ehs';
+        document.getElementById('printDocTitle').textContent = isEhs ? 'HISTORIAL DE SEGURIDAD (EHS)' : 'HISTORIAL DE OBRA (SUPERVISIÓN)';
+        document.getElementById('printObraMeta').textContent = `Proyecto: ${document.getElementById('histFilterProy').value || 'Todos'} · ${new Date().toLocaleDateString('es-MX')}`;
+        document.getElementById('histList').classList.toggle('hidden', isEhs);
+        document.getElementById('histEHSList').classList.toggle('hidden', !isEhs);
+        window.print();
+      };
+      document.getElementById('btnWPRCeldasRojas').onclick = () => {
+        const txt = buildWPRCeldasRojas();
+        document.getElementById('geminiOutput').value = txt;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        const pSlug = (document.getElementById('proyecto').value || 'Obra').replace(/[^a-zA-Z0-9]+/g, '_');
+        const dSlug = new Date().toISOString().slice(0, 10);
+        downloadFile(txt, `${pSlug}_Construccion_WPR_CFR337-1.0_${dSlug}_${APP_VERSION}.txt`);
+      };
+      document.getElementById('btnCopyWPR').onclick = () => navigator.clipboard?.writeText(document.getElementById('geminiOutput').value).then(() => toast('WPR copiado.'));
+      document.getElementById('btnExportCSV').onclick = () => downloadFile('Proyecto,Fecha,Tipo,Zona,Personas,Cant,Unidad,HrsZ,HrsA,Equipo,Trabajo,Nota\n' + state.records.map(r => `"${r.proyecto}","${r.fecha}","${r.tipo}","${r.zona}",${r.personasAvance||0},${r.unidades},"${r.unidadTipo}",${r.horasAvance},${r.horasAsistencia},"${r.equipo||''}","${r.tipoTrabajo||''}","${(r.nota||'').replace(/"/g,'""')}"`).join('\n'), `Bitacora_${APP_VERSION}.csv`, 'text/csv');
+      document.getElementById('btnExportEHSCSV').onclick = () => {
+        const proy = document.getElementById('ehsProyecto').value || 'Obra';
         const fecha = document.getElementById('ehsFecha').value || new Date().toISOString().slice(0, 10);
         const rows = state.ehs.filter(r => r.proyecto === proy);
-        const latest = rows.find(r => r.fecha === fecha) || rows[0] || { asistentes: Number(document.getElementById('ehsTotalPers').value || 0), faltas: Number(document.getElementById('ehsFaltas').value || 0), fecha, nota: '', cal1: '', cal2: '' };
-        const base = Number(latest.asistentes || 0) + Number(latest.faltas || 0);
-        const detenidos = rows.filter(r => r.estatusPermiso === 'Detenido por cliente').length;
-        const hallazgos = rows.filter(r => r.tipo === 'Hallazgo / Condición insegura').length;
-        const roster = (state.rosters[proy] || []).slice(0, 100);
-        const calPhotos = [];
-        rows.slice(0, 3).forEach(r => {
-          if (r.cal1) calPhotos.push({ fecha: r.fecha, src: r.cal1 });
-          if (r.cal2) calPhotos.push({ fecha: r.fecha, src: r.cal2 });
-        });
-        const win = window.open('', '_blank', 'width=900,height=700');
-        if (!win) return toast('Permite ventanas emergentes para generar el PDF.');
-        win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte EHS Cliente - ${proy}</title>
-          <style>
-            body{font-family:Arial,sans-serif;color:#1e293b;margin:24px;line-height:1.4}
-            .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #B81D3A;padding-bottom:10px;margin-bottom:18px}
-            .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
-            .kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center;background:#f8fafc}
-            .kpi .v{font-size:22px;font-weight:800;color:#001B54;margin-top:4px}
-            h2{font-size:13px;color:#001B54;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin:18px 0 8px;text-transform:uppercase}
-            table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px}
-            th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}
-            th{background:#001B54;color:#fff}
-            .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-            .photo-box{border:1px solid #cbd5e1;border-radius:8px;padding:6px;text-align:center;page-break-inside:avoid}
-            .photo-box img{max-width:100%;max-height:220px;object-fit:contain}
-            .ftr{margin-top:24px;font-size:10px;color:#64748b;text-align:center;border-top:1px solid #e2e8f0;padding-top:8px}
-            @media print {.no-print{display:none}}
-          </style></head><body>
-          <div class="hdr">
-            <div><strong style="font-size:18px;color:#001B54;">Alliance <span style="color:#B81D3A;">Specialized</span> Systems</strong><div style="font-size:10px;color:#B81D3A;font-weight:700;letter-spacing:1.5px;">FIRE PROTECTION &amp; SECURITY</div></div>
-            <div style="text-align:right;"><div style="font-weight:800;color:#001B54;font-size:14px;">REPORTE EJECUTIVO EHS (CLIENTE)</div><div style="font-size:11px;color:#475569;">Proyecto: ${proy} · Fecha corte: ${latest.fecha}</div></div>
-          </div>
-          <div class="kpis">
-            <div class="kpi"><div style="font-size:10px;font-weight:700;color:#64748b;">ASISTENTES</div><div class="v">${latest.asistentes || 0}</div></div>
-            <div class="kpi"><div style="font-size:10px;font-weight:700;color:#64748b;">PLANTILLA BASE</div><div class="v">${base}</div></div>
-            <div class="kpi"><div style="font-size:10px;font-weight:700;color:#64748b;">PTW DETENIDOS</div><div class="v" style="color:#B81D3A;">${detenidos}</div></div>
-            <div class="kpi"><div style="font-size:10px;font-weight:700;color:#64748b;">HALLAZGOS</div><div class="v" style="color:#d97706;">${hallazgos}</div></div>
-          </div>
-          <h2>Resumen de registros EHS</h2>
-          <table><thead><tr><th>Fecha</th><th>Categoría</th><th>Asist.</th><th>Faltas</th><th>Observaciones</th></tr></thead><tbody>
-            ${rows.slice(0, 15).map(r => `<tr><td>${r.fecha}</td><td>${r.tipo}</td><td>${r.asistentes}</td><td>${r.faltas}</td><td>${r.nota || '—'}</td></tr>`).join('') || '<tr><td colspan="5">Sin registros EHS en este proyecto.</td></tr>'}
-          </tbody></table>
-          ${roster.length ? `<h2>Padrón nominal registrado (${roster.length})</h2><p style="font-size:11px;">${roster.join(' · ')}</p>` : ''}
-          ${calPhotos.length ? `<h2>Evidencia fotográfica (Calistenia / Charla)</h2><div class="photos">${calPhotos.slice(0, 4).map(p => `<div class="photo-box"><img src="${p.src}" /><div style="font-size:10px;color:#475569;margin-top:4px;">${p.fecha}</div></div>`).join('')}</div>` : ''}
-          <div class="ftr">Elaborado con Alliance WPR Campo ${APP_VERSION} · Creado por Gonzalo Galindo Rodríguez</div>
-          <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script>
-        </body></html>`);
-        win.document.close();
-      }
-      document.getElementById('btnEHSPDF').onclick = generateEHSClientReport;
-      document.getElementById('btnCopyEHS').onclick = () => { const r = state.ehs[0]; navigator.clipboard?.writeText(r ? `EHS ${r.proyecto} (${r.fecha}): Asist ${r.asistentes}, Faltas ${r.faltas} · ${r.nota}` : 'Sin EHS').then(() => toast('Copiado.')); };
+        const latest = rows.find(r => r.fecha === fecha) || rows[0];
+        const lines = ['Proyecto,Fecha,Nombre,Compania,Asistio'];
+        if (latest && Array.isArray(latest.rosterDetail) && latest.rosterDetail.length) {
+          latest.rosterDetail.forEach(p => {
+            lines.push(`"${proy}","${latest.fecha}","${String(p.nombre || '').replace(/"/g, '""')}","${String(p.compania || 'Alliance / Contratista').replace(/"/g, '""')}","${p.asistio ? 'Sí' : 'No'}"`);
+          });
+        } else {
+          const baseNames = state.rosters[proy] || [];
+          if (baseNames.length) {
+            baseNames.forEach(n => {
+              lines.push(`"${proy}","${fecha}","${String(n).replace(/"/g, '""')}","Alliance / Contratista","Sí"`);
+            });
+          } else {
+            rows.forEach(r => {
+              lines.push(`"${r.proyecto}","${r.fecha}","Resumen (${r.asistentes} asist. / ${r.faltas} faltas)","Alliance / Contratista","Sí"`);
+            });
+          }
+        }
+        const pSlug = proy.replace(/[^a-zA-Z0-9]+/g, '_');
+        downloadFile(lines.join('\n'), `${pSlug}_Asistencias_${fecha}_${APP_VERSION}.csv`, 'text/csv');
+      };
+      document.getElementById('btnExportJSON').onclick = () => downloadFile(JSON.stringify({ records: state.records, ehsRecords: state.ehs, materialReceipts: state.materials, projects: state.projects, rosters: state.rosters }, null, 2), `Respaldo_${APP_VERSION}.json`, 'application/json');
 
-      document.getElementById('subTabSemaforo').onclick = () => { document.getElementById('subpanel-semaforo').classList.remove('hidden'); document.getElementById('subpanel-resumen').classList.add('hidden'); };
-      document.getElementById('subTabResumen').onclick = () => { document.getElementById('subpanel-resumen').classList.remove('hidden'); document.getElementById('subpanel-semaforo').classList.add('hidden'); renderResumen(); };
-      document.getElementById('semaforoProyecto').onchange = renderSemaforo;
-      document.getElementById('chkSundayWorked').onchange = renderResumen;
-      document.getElementById('btnAddBaseline').onclick = () => document.getElementById('baselineModal').classList.replace('hidden', 'flex');
-      document.getElementById('blCancel').onclick = () => document.getElementById('baselineModal').classList.replace('flex', 'hidden');
-      document.getElementById('blSave').onclick = () => {
-        const proy = document.getElementById('semaforoProyecto').value; const nom = document.getElementById('blNombre').value.trim(); const pct = Number(document.getElementById('blAvance').value||0);
-        if (!nom) return;
-        state.baselines[proy] = state.baselines[proy] || { targetPct: 0, planHours: 0, curveS: [0,0,0,0,0,0], zones: {} };
-        state.baselines[proy].zones[nom] = pct; saveJSON(KEYS.baselines, state.baselines);
-        document.getElementById('baselineModal').classList.replace('flex', 'hidden'); renderSemaforo();
-      };
-      document.getElementById('btnImprimirSemaforo').onclick = () => {
-        document.getElementById('semaforoPartidasWrap').classList.toggle('no-print', !document.getElementById('prtSemPartidas').checked);
-        document.getElementById('semaforoGraficasWrap').classList.toggle('no-print', !document.getElementById('prtSemGraficas').checked);
-        document.getElementById('printDocTitle').textContent = 'SEMÁFORO SEMANAL'; window.print();
-      };
-      document.getElementById('btnDescargarSemaforoCSV').onclick = () => {
-        const proy = document.getElementById('semaforoProyecto').value;
-        const z = Object.entries(state.baselines[proy]?.zones || {});
-        downloadFile('Proyecto,Partida,Avance\n' + z.map(e => `"${proy}","${e[0]}",${e[1]}`).join('\n'), `Semaforo_${proy}.csv`, 'text/csv');
-      };
-      document.getElementById('btnDescargarProjectCSV').onclick = () => {
-        const proy = document.getElementById('proyecto').value;
-        const rows = state.records.filter(r => r.proyecto === proy);
-        downloadFile('Task Name,Start,Duration,Notes\n' + rows.map(r => `"${r.zona} - ${r.tipo}",${r.fecha},${Math.max(1,Math.round((r.horasAvance||8)/8))}d,"${(r.nota||'').replace(/"/g,'""')}"`).join('\n'), `Project_${proy}.csv`, 'text/csv');
-      };
-
-      document.getElementById('btnOriginLocal').onclick = () => { state.origin = 'local'; toast('Origen: Local'); };
-      document.getElementById('btnOriginCloud').onclick = () => { state.origin = 'cloud'; toast('Origen: Nube'); };
-      document.getElementById('btnRunExportSupervision').onclick = () => {
-        const mode = document.getElementById('selExportSupervision').value;
-        const txt = buildDTPR(); document.getElementById('geminiOutput').value = txt;
-        if (mode === 'dtpr' || mode === 'wpr') downloadFile(txt, `DTPR_Alliance_${APP_VERSION}.txt`);
-        else if (mode === 'json') downloadFile(JSON.stringify({ records: state.records, ehsRecords: state.ehs, materialReceipts: state.materials, tasks: state.tasks, baselines: state.baselines }, null, 2), `Respaldo_${APP_VERSION}.json`, 'application/json');
-        else if (mode === 'pendObra') exportTasks('obra', false);
-        else if (mode === 'pendOficina') exportTasks('oficina', false);
-        else downloadFile('Proyecto,Fecha,Tipo,Zona,Unidades,Unidad,HrsZ,HrsA,Nota\n' + state.records.map(r => `"${r.proyecto}","${r.fecha}","${r.tipo}","${r.zona}",${r.unidades},"${r.unidadTipo}",${r.horasAvance},${r.horasAsistencia},"${(r.nota||'').replace(/"/g,'""')}"`).join('\n'), `Bitacora_${APP_VERSION}.csv`, 'text/csv');
-      };
-      document.getElementById('btnRunExportEHS').onclick = () => {
-        const mode = document.getElementById('selExportEHS').value;
-        if (mode === 'pdf') { generateEHSClientReport(); return; }
-        if (mode === 'pend') return exportTasks('ehs', false);
-        downloadFile('Proyecto,Fecha,Tipo,Asistentes,Faltas,Nota\n' + state.ehs.map(r => `"${r.proyecto}","${r.fecha}","${r.tipo}",${r.asistentes},${r.faltas},"${(r.nota||'').replace(/"/g,'""')}"`).join('\n'), `EHS_${mode}_${APP_VERSION}.csv`, 'text/csv');
-      };
-      document.getElementById('btnCopyDTPR').onclick = () => navigator.clipboard?.writeText(document.getElementById('geminiOutput').value).then(() => toast('DTPR copiado.'));
+      // Ajustes: Drive y Alta de proyecto
       document.getElementById('cloudUrlInput').onchange = e => localStorage.setItem(KEYS.cloudUrl, e.target.value.trim());
       document.getElementById('chkAutoCloud').onchange = e => localStorage.setItem(KEYS.autoCloud, e.target.checked ? '1' : '0');
       document.getElementById('btnBackupCloud').onclick = () => pushCloudBackup(false);
@@ -1486,20 +1255,24 @@ function generateEHSClientReport() {
           const d = await res.json();
           if (Array.isArray(d.records)) { state.records = d.records; saveJSON(KEYS.records, state.records); }
           if (Array.isArray(d.ehsRecords)) { state.ehs = d.ehsRecords; saveJSON(KEYS.ehs, state.ehs); }
-          if (Array.isArray(d.materialReceipts)) { state.materials = d.materialReceipts; saveJSON(KEYS.materials, state.materials); }
-          renderHistorial(); renderEHS(); syncPersonalEnObra(); toast('Restaurado desde Drive.');
+          renderHistorial(); syncKPIs(); toast('Restaurado desde Drive.');
         } catch { toast('No se pudo restaurar.'); }
       };
-
+      document.getElementById('btnHistImport').onclick = () => document.getElementById('importJSONInput').click();
+      document.getElementById('importJSONInput').onchange = e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader(); r.onload = ev => {
+          try { const d = JSON.parse(ev.target.result); if (Array.isArray(d.records)) state.records = d.records; if (Array.isArray(d.ehsRecords)) state.ehs = d.ehsRecords; saveJSON(KEYS.records, state.records); saveJSON(KEYS.ehs, state.ehs); renderHistorial(); syncKPIs(); toast('JSON importado.'); } catch { toast('JSON inválido.'); }
+        }; r.readAsText(f);
+      };
       document.getElementById('btnConfirmAltaProyecto').onclick = () => {
         const name = document.getElementById('newProyectoName').value.trim(); if (!name) return toast('Ingresa nombre.');
         const zones = document.getElementById('newProyectoZonas').value.split(',').map(s => s.trim()).filter(Boolean);
         const zFinal = zones.length ? zones : ['General'];
         const id = 'P' + Date.now().toString().slice(-6);
-        state.projects.push({ id, name, zones: zFinal }); saveJSON(KEYS.projects, state.projects);
-        populateProjectSelects();
+        state.projects.push({ id, name, zones: zFinal }); saveJSON(KEYS.projects, state.projects); populateProjectSelects();
         const rc = document.getElementById('altaProyectoReceipt');
-        rc.textContent = `Alta confirmada · ID: ${id} · ${name} · Zonas: ${zFinal.join(', ')}`; rc.classList.remove('hidden');
+        rc.textContent = `Alta confirmada · ${name} (${zFinal.length} zonas)`; rc.classList.remove('hidden');
         document.getElementById('newProyectoName').value = ''; document.getElementById('newProyectoZonas').value = '';
         toast('Proyecto dado de alta.');
       };
@@ -1509,7 +1282,7 @@ function generateEHSClientReport() {
         const r = new FileReader(); r.onload = ev => {
           try {
             const d = JSON.parse(ev.target.result);
-            const name = d.name || d.proyecto; if (!name) return toast('JSON sin nombre de proyecto.');
+            const name = d.name || d.proyecto; if (!name) return toast('JSON sin nombre.');
             const zones = Array.isArray(d.zones) && d.zones.length ? d.zones : ['General'];
             if (!state.projects.some(p => p.name === name)) { state.projects.push({ id: d.id || ('P'+Date.now().toString().slice(-5)), name, zones }); saveJSON(KEYS.projects, state.projects); populateProjectSelects(); }
             toast(`Proyecto ${name} agregado.`);
