@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#001B54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Alliance WPR Campo v2.5.3</title>
+  <title>Alliance WPR Campo v2.5.4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -156,6 +156,13 @@
             </button>
           </div>
           <div id="voiceChecklist" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+          <div id="multiAreaPreviewWrap" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase text-indigo-900">Múltiples áreas detectadas (se guardarán en el mismo día)</span>
+              <button type="button" id="btnClearMultiAreas" class="text-[10px] font-bold text-alliance-red underline">Quitar</button>
+            </div>
+            <div id="multiAreaPreviewList" class="space-y-1"></div>
+          </div>
         </div>
 
         <!-- Cuadrícula compacta de horas y cantidades -->
@@ -323,6 +330,10 @@
         <button type="button" id="btnGuardarEHS" class="w-full h-12 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold flex items-center justify-center gap-2">
           <i data-lucide="shield-plus" class="w-4 h-4"></i> Guardar en Seguridad
         </button>
+        <div id="ehsDailyCheckBox" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-600 space-y-1">
+          <div id="ehsSavedStatusLine" class="flex items-center gap-1.5">⏳ Sin registro guardado para la fecha seleccionada.</div>
+          <div id="ehsSavedDaysChips" class="flex flex-wrap gap-1 pt-0.5"></div>
+        </div>
       </div>
     </section>
 
@@ -343,9 +354,14 @@
         <button type="button" id="btnWPRCeldasRojas" class="w-full h-14 rounded-2xl bg-alliance-red hover:bg-alliance-redDark text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2">
           <i data-lucide="file-spreadsheet" class="w-5 h-5"></i> Generar WPR Celdas Rojas (Gemini)
         </button>
-        <button type="button" id="btnExportEHSCSV" class="w-full h-12 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2">
-          <i data-lucide="users" class="w-4 h-4"></i> Descargar Lista de Asistencias Seguridad (.csv)
-        </button>
+        <div class="flex gap-1.5 items-center">
+          <select id="ehsExportDateFilter" class="h-12 px-2.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-[11px] font-bold shrink-0">
+            <option value="ALL">Todos los días</option>
+          </select>
+          <button type="button" id="btnExportEHSCSV" class="flex-1 h-12 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 px-2">
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i> <span>Lista Asistencias (.csv)</span>
+          </button>
+        </div>
         <div class="grid grid-cols-3 gap-1.5 pt-1">
           <button type="button" id="btnPrintQuick" class="h-10 rounded-xl bg-alliance-navy text-white text-[10.5px] font-bold flex items-center justify-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir</button>
           <button type="button" id="btnExportCSV" class="h-10 rounded-xl border border-slate-300 bg-slate-50 text-[10.5px] font-bold text-alliance-navy">Bitácora .csv</button>
@@ -427,7 +443,7 @@
     </section>
 
     <footer class="pt-2 pb-1 text-center text-[10px] font-semibold text-slate-400 tracking-wide">
-      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.5.3 •
+      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.5.4 •
     </footer>
   </main>
 
@@ -472,16 +488,16 @@
   <script>
   (() => {
     'use strict';
-    const APP_VERSION = 'v2.5.3';
+    const APP_VERSION = 'v2.5.4';
     const ADMIN_PIN = '9064';
     const KEYS = {
-      records: 'alliance_wpr_records_v53',
-      ehs: 'alliance_wpr_ehs_v53',
-      materials: 'alliance_wpr_materials_v53',
-      projects: 'alliance_wpr_projects_v53',
-      rosters: 'alliance_wpr_rosters_v53',
-      cloudUrl: 'alliance_wpr_cloud_url_v53',
-      autoCloud: 'alliance_wpr_auto_cloud_v53'
+      records: 'alliance_wpr_records_v54',
+      ehs: 'alliance_wpr_ehs_v54',
+      materials: 'alliance_wpr_materials_v54',
+      projects: 'alliance_wpr_projects_v54',
+      rosters: 'alliance_wpr_rosters_v54',
+      cloudUrl: 'alliance_wpr_cloud_url_v54',
+      autoCloud: 'alliance_wpr_auto_cloud_v54'
     };
 
     const DEFAULT_PROJECTS = [
@@ -507,7 +523,7 @@
         if (dbP) return dbP;
         dbP = new Promise((res, rej) => {
           if (!('indexedDB' in window)) return rej(new Error('no idb'));
-          const r = indexedDB.open('alliance_wpr_media_v53', 1);
+          const r = indexedDB.open('alliance_wpr_media_v54', 1);
           r.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' }); };
           r.onsuccess = () => res(r.result);
           r.onerror = () => rej(r.error);
@@ -542,7 +558,8 @@
         'Schneider 260077': ['Cesar Oswaldo Sanchez Madrigal']
       }),
       pendingPhotos: [],
-      pendingEhsPhotos: []
+      pendingEhsPhotos: [],
+      pendingMultiAreas: []
     };
 
     function toast(msg) {
@@ -619,6 +636,28 @@
       document.getElementById('kpiRegHoy').textContent = state.records.filter(r => r.fecha === today).length;
       document.getElementById('kpiHrsAcum').textContent = state.records.reduce((a, r) => a + Number(r.horasAvance || 0), 0).toFixed(0);
       document.getElementById('kpiPersHoy').textContent = count;
+      updateEhsDailyCheck();
+    }
+
+    function updateEhsDailyCheck() {
+      const box = document.getElementById('ehsDailyCheckBox');
+      const line = document.getElementById('ehsSavedStatusLine');
+      const chips = document.getElementById('ehsSavedDaysChips');
+      if (!box || !line || !chips) return;
+      const proy = document.getElementById('ehsProyecto').value;
+      const fecha = document.getElementById('ehsFecha').value;
+      const proyRows = state.ehs.filter(r => r.proyecto === proy);
+      const dayRows = proyRows.filter(r => r.fecha === fecha);
+      if (dayRows.length) {
+        const last = dayRows[0];
+        box.className = 'rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-900 space-y-1';
+        line.innerHTML = `✅ Guardado el ${fecha} (${last.asistentes} asist. / ${last.faltas} faltas · ${dayRows.length} reg.)`;
+      } else {
+        box.className = 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 space-y-1';
+        line.innerHTML = `⏳ Sin registro guardado para ${fecha}`;
+      }
+      const uniqueDays = [...new Set(proyRows.map(r => r.fecha))].sort().reverse().slice(0, 7);
+      chips.innerHTML = uniqueDays.map(d => `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-white border border-emerald-300 text-emerald-800">✓ ${d}</span>`).join('');
     }
 
     function parseVoice(text = '') {
@@ -721,6 +760,64 @@
       if (p.tipoTrabajo) { document.getElementById('tipoTrabajoBitacora').value = p.tipoTrabajo; filled.push(p.tipoTrabajo); }
       updateVoiceChecklist();
       toast(filled.length ? `Auto-llenado: ${filled.join(', ')}` : 'Texto listo.');
+      parseAndRenderMultiAreas(text);
+    }
+
+    function parseAndRenderMultiAreas(text = '') {
+      const raw = String(text || '').trim();
+      if (!raw) { state.pendingMultiAreas = []; renderMultiAreas(); return; }
+      // Divide por "registro 1/2/3", punto y coma, punto o saltos de línea
+      const parts = raw
+        .split(/(?:registro\s*\d+\s*[:.-]?|;|\n|\.\s+)/i)
+        .map(s => s.trim())
+        .filter(s => s.length >= 4);
+      if (parts.length < 2) {
+        state.pendingMultiAreas = [];
+        renderMultiAreas();
+        return;
+      }
+      const detected = [];
+      parts.forEach(seg => {
+        const p = parseVoice(seg);
+        if (p.zona || p.horas != null || p.qty != null) {
+          detected.push({
+            zona: p.zona || document.getElementById('zona').value,
+            personas: p.personas ?? (Number(document.getElementById('personasAvance').value || 0)),
+            unidades: p.qty ?? 0,
+            unidadTipo: p.unidadTipo || document.getElementById('unidadTipo').value,
+            horas: p.horas ?? 0,
+            equipo: p.equipo || '',
+            tipoTrabajo: p.tipoTrabajo || document.getElementById('tipoTrabajoBitacora').value,
+            nota: seg
+          });
+        }
+      });
+      state.pendingMultiAreas = detected.length >= 2 ? detected : [];
+      renderMultiAreas();
+    }
+
+    function renderMultiAreas() {
+      const wrap = document.getElementById('multiAreaPreviewWrap');
+      const list = document.getElementById('multiAreaPreviewList');
+      if (!wrap || !list) return;
+      if (!state.pendingMultiAreas.length) {
+        wrap.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = state.pendingMultiAreas.map((a, i) => `
+        <div class="flex items-center justify-between gap-2 bg-white rounded-lg border border-indigo-200 px-2.5 py-1.5 text-[11px]">
+          <div class="min-w-0">
+            <span class="font-extrabold text-alliance-navy">#${i + 1} ${a.zona}</span>
+            <span class="text-slate-600"> · ${a.horas} h · ${a.personas} pers.${a.unidades ? ` · ${a.unidades} ${a.unidadTipo}` : ''}</span>
+          </div>
+          <button type="button" data-rm-area="${i}" class="text-alliance-red font-bold text-[10px] shrink-0">✕</button>
+        </div>`).join('');
+      list.querySelectorAll('[data-rm-area]').forEach(b => b.onclick = () => {
+        state.pendingMultiAreas.splice(Number(b.dataset.rmArea), 1);
+        renderMultiAreas();
+      });
     }
 
     function renderPhotoGrid(arr, wrapId, gridId, lblId, rmAttr, onRemove) {
@@ -832,19 +929,41 @@
       }
     }
 
+    function populateEhsExportDateFilter() {
+      const sel = document.getElementById('ehsExportDateFilter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const proy = document.getElementById('ehsProyecto')?.value || document.getElementById('proyecto')?.value;
+      const days = [...new Set(state.ehs.filter(r => !proy || r.proyecto === proy).map(r => r.fecha))].sort().reverse();
+      sel.innerHTML = '<option value="ALL">Todos los días</option>' + days.map(d => `<option value="${d}">${d}</option>`).join('');
+      if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
+
     function buildWPRCeldasRojas() {
       const proy = document.getElementById('proyecto').value;
       const rows = state.records.filter(r => r.proyecto === proy);
       const ehsRows = state.ehs.filter(r => r.proyecto === proy);
       const totalHrsZ = rows.reduce((a, r) => a + Number(r.horasAvance || 0), 0);
       const totalHrsA = rows.reduce((a, r) => a + Number(r.horasAsistencia || 0), 0);
+      const byArea = {};
+      rows.forEach(r => {
+        const z = r.zona || 'Sin zona';
+        if (!byArea[z]) byArea[z] = { hrs: 0, unidades: 0, reg: 0 };
+        byArea[z].hrs += Number(r.horasAvance || 0);
+        byArea[z].unidades += Number(r.unidades || 0);
+        byArea[z].reg += 1;
+      });
+      const areaSummary = Object.entries(byArea).map(([z, v]) => `• ${z}: ${v.hrs.toFixed(1)} h (${v.unidades} unid. · ${v.reg} reg.)`);
       return [
         `ALLIANCE SPECIALIZED SYSTEMS — WPR CELDAS ROJAS (CFR337-1.0 / CFR24-9.0 / CFR317-2.0) [${APP_VERSION}]`,
         `Proyecto: ${proy}`,
         `Registros Obra: ${rows.length} | Hrs Zona: ${totalHrsZ} | Hrs Asist.: ${totalHrsA} | Dif: ${(totalHrsZ - totalHrsA).toFixed(2)}`,
         `Registros Seguridad/Asistencia: ${ehsRows.length}`,
         '========================================',
-        '--- AVANCE DE OBRA ---',
+        '--- TOTAL SEMANAL POR ÁREA ---',
+        ...(areaSummary.length ? areaSummary : ['(Sin áreas registradas)']),
+        '',
+        '--- DETALLE DIARIO POR ÁREA ---',
         ...rows.map(r => `[${r.fecha}] ${r.zona} | ${r.tipo} | Pers: ${r.personasAvance || 0} | Cant: ${r.unidades} ${r.unidadTipo} | HrsZ: ${r.horasAvance} / HrsA: ${r.horasAsistencia} | ${r.tipoTrabajo || 'Normal'} | ${r.nota}`),
         '',
         '--- ASISTENCIAS SEGURIDAD (EHS) ---',
@@ -928,7 +1047,7 @@
         b.classList.toggle('font-bold', active);
         b.classList.toggle('text-slate-400', !active);
       });
-      if (tab === 'wpr') { syncKPIs(); renderHistorial(); document.getElementById('geminiOutput').value = buildWPRCeldasRojas(); }
+      if (tab === 'wpr') { syncKPIs(); populateEhsExportDateFilter(); renderHistorial(); document.getElementById('geminiOutput').value = buildWPRCeldasRojas(); }
       if (tab === 'seguridad') syncKPIs();
     }
 
@@ -949,6 +1068,8 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
       document.getElementById('proyecto').onchange = () => { populateZones(); syncKPIs(); };
       document.getElementById('fecha').onchange = syncKPIs;
+      document.getElementById('ehsProyecto').onchange = () => { updateEhsDailyCheck(); populateEhsExportDateFilter(); };
+      document.getElementById('ehsFecha').onchange = updateEhsDailyCheck;
 
       // Botones de modo en Capturar
       document.querySelectorAll('.tipo-pill').forEach(b => b.onclick = () => {
@@ -1044,7 +1165,8 @@
       };
 
       document.getElementById('btnAutoFillVoice').onclick = () => applyVoice(document.getElementById('nota').value);
-      document.getElementById('btnClearNota').onclick = () => { document.getElementById('nota').value = ''; updateVoiceChecklist(); };
+      document.getElementById('btnClearNota').onclick = () => { document.getElementById('nota').value = ''; state.pendingMultiAreas = []; renderMultiAreas(); updateVoiceChecklist(); };
+      document.getElementById('btnClearMultiAreas').onclick = () => { state.pendingMultiAreas = []; renderMultiAreas(); };
       ['nota', 'personasAvance', 'unidades', 'horasAvance', 'horasAsistencia', 'equipo', 'tipoTrabajoBitacora'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', updateVoiceChecklist);
@@ -1089,7 +1211,29 @@
           rec.photoIds.push(pid);
         }
         if (rec.photoIds.length) rec.photoId = rec.photoIds[0];
-        state.records.unshift(rec);
+        if (state.pendingMultiAreas.length >= 2) {
+          state.pendingMultiAreas.forEach((a, idx) => {
+            state.records.unshift({
+              ...rec,
+              id: `rec_${Date.now()}_${idx}`,
+              zona: a.zona,
+              nota: a.nota,
+              personasAvance: Number(a.personas || 0),
+              unidades: Number(a.unidades || 0),
+              unidadTipo: a.unidadTipo || rec.unidadTipo,
+              horasAvance: Number(a.horas || 0),
+              horasAsistencia: Number(a.horas || 0),
+              equipo: a.equipo || rec.equipo,
+              tipoTrabajo: a.tipoTrabajo || rec.tipoTrabajo,
+              photoId: idx === 0 ? rec.photoId : '',
+              photoIds: idx === 0 ? [...rec.photoIds] : []
+            });
+          });
+          state.pendingMultiAreas = [];
+          renderMultiAreas();
+        } else {
+          state.records.unshift(rec);
+        }
         saveJSON(KEYS.records, state.records);
         if (rec.tipo.includes('Recepción')) {
           state.materials.unshift({ id: 'mat_' + Date.now(), fecha: rec.fecha, proyecto: rec.proyecto, proveedor: document.getElementById('matProveedor').value.trim(), oc: document.getElementById('matOC').value.trim(), factura: document.getElementById('matFactura').value.trim() });
@@ -1218,28 +1362,32 @@
       document.getElementById('btnExportCSV').onclick = () => downloadFile('Proyecto,Fecha,Tipo,Zona,Personas,Cant,Unidad,HrsZ,HrsA,Equipo,Trabajo,Nota\n' + state.records.map(r => `"${r.proyecto}","${r.fecha}","${r.tipo}","${r.zona}",${r.personasAvance||0},${r.unidades},"${r.unidadTipo}",${r.horasAvance},${r.horasAsistencia},"${r.equipo||''}","${r.tipoTrabajo||''}","${(r.nota||'').replace(/"/g,'""')}"`).join('\n'), `Bitacora_${APP_VERSION}.csv`, 'text/csv');
       document.getElementById('btnExportEHSCSV').onclick = () => {
         const proy = document.getElementById('ehsProyecto').value || 'Obra';
-        const fecha = document.getElementById('ehsFecha').value || new Date().toISOString().slice(0, 10);
-        const rows = state.ehs.filter(r => r.proyecto === proy);
-        const latest = rows.find(r => r.fecha === fecha) || rows[0];
+        const filterDate = document.getElementById('ehsExportDateFilter')?.value || 'ALL';
+        const rows = state.ehs.filter(r => r.proyecto === proy && (filterDate === 'ALL' || r.fecha === filterDate));
         const lines = ['Proyecto,Fecha,Nombre,Compania,Asistio'];
-        if (latest && Array.isArray(latest.rosterDetail) && latest.rosterDetail.length) {
-          latest.rosterDetail.forEach(p => {
-            lines.push(`"${proy}","${latest.fecha}","${String(p.nombre || '').replace(/"/g, '""')}","${String(p.compania || 'Alliance / Contratista').replace(/"/g, '""')}","${p.asistio ? 'Sí' : 'No'}"`);
+        if (rows.length) {
+          rows.forEach(r => {
+            if (Array.isArray(r.rosterDetail) && r.rosterDetail.length) {
+              r.rosterDetail.forEach(p => {
+                lines.push(`"${r.proyecto}","${r.fecha}","${String(p.nombre || '').replace(/"/g, '""')}","${String(p.compania || 'Alliance / Contratista').replace(/"/g, '""')}","${p.asistio ? 'Sí' : 'No'}"`);
+              });
+            } else {
+              const baseNames = state.rosters[proy] || [];
+              if (baseNames.length) {
+                baseNames.forEach(n => {
+                  lines.push(`"${r.proyecto}","${r.fecha}","${String(n).replace(/"/g, '""')}","Alliance / Contratista","Sí"`);
+                });
+              } else {
+                lines.push(`"${r.proyecto}","${r.fecha}","Resumen (${r.asistentes} asist. / ${r.faltas} faltas)","Alliance / Contratista","Sí"`);
+              }
+            }
           });
         } else {
-          const baseNames = state.rosters[proy] || [];
-          if (baseNames.length) {
-            baseNames.forEach(n => {
-              lines.push(`"${proy}","${fecha}","${String(n).replace(/"/g, '""')}","Alliance / Contratista","Sí"`);
-            });
-          } else {
-            rows.forEach(r => {
-              lines.push(`"${r.proyecto}","${r.fecha}","Resumen (${r.asistentes} asist. / ${r.faltas} faltas)","Alliance / Contratista","Sí"`);
-            });
-          }
+          return toast('Sin registros de asistencia para ese filtro.');
         }
         const pSlug = proy.replace(/[^a-zA-Z0-9]+/g, '_');
-        downloadFile(lines.join('\n'), `${pSlug}_Asistencias_${fecha}_${APP_VERSION}.csv`, 'text/csv');
+        const label = filterDate === 'ALL' ? 'Todos_los_dias' : filterDate;
+        downloadFile(lines.join('\n'), `${pSlug}_Asistencias_${label}_${APP_VERSION}.csv`, 'text/csv');
       };
       document.getElementById('btnExportJSON').onclick = () => downloadFile(JSON.stringify({ records: state.records, ehsRecords: state.ehs, materialReceipts: state.materials, projects: state.projects, rosters: state.rosters }, null, 2), `Respaldo_${APP_VERSION}.json`, 'application/json');
 
