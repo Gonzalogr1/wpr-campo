@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#001B54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Alliance WPR Campo v2.5.7</title>
+  <title>Alliance WPR Campo v2.5.8</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -301,18 +301,23 @@
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1.5 flex-wrap">
             <span class="text-[10px] font-extrabold uppercase text-emerald-900">Lista de personal</span>
-            <div class="flex gap-1.5 items-center">
+            <div class="flex gap-1.5 items-center flex-wrap">
               <input type="file" id="ehsBaseFileInput" accept=".csv,.txt,.json" class="hidden" />
-              <input type="file" id="ehsFotoListaInput" accept="image/*" capture="environment" class="hidden" />
+              <input type="file" id="ehsFotoListaInput" accept="image/*" class="hidden" />
+              <select id="selRosterMode" class="h-8 px-2 rounded-lg border border-slate-300 bg-white text-[10.5px] font-bold text-slate-800" title="Destino al confirmar">
+                <option value="previo">Modo: Previo (día)</option>
+                <option value="base">Modo: Base (proyecto)</option>
+              </select>
               <select id="selRosterAction" class="h-8 px-2 rounded-lg border border-emerald-300 bg-white text-[10.5px] font-bold text-emerald-950">
-                <option value="subir">Subir base (.csv/.txt/.json)</option>
                 <option value="ocr">OCR Lista (foto)</option>
-                <option value="ver">Ver lista guardada</option>
+                <option value="subir">Subir base (.csv/.txt/.json)</option>
+                <option value="ver">Ver lista base</option>
                 <option value="add">+ Agregar persona</option>
               </select>
               <button type="button" id="btnRunRosterAction" class="h-8 px-2.5 rounded-lg bg-alliance-navy text-white text-[10.5px] font-bold">Ir</button>
             </div>
           </div>
+          <div id="ehsOcrStatus" class="hidden text-[10.5px] font-bold px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-950"></div>
           <div id="ehsNominalWrap" class="hidden space-y-1.5">
             <div id="ehsNominalList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
             <div class="flex items-center justify-between pt-1 border-t border-emerald-200">
@@ -458,7 +463,7 @@
     </section>
 
     <footer class="pt-2 pb-1 text-center text-[10px] font-semibold text-slate-400 tracking-wide">
-      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.5.7 •
+      • Creado por Gonzalo Galindo Rodríguez · Alliance Specialized Systems · v2.5.8 •
     </footer>
   </main>
 
@@ -491,15 +496,15 @@
   <script>
   (() => {
     'use strict';
-    const APP_VERSION = 'v2.5.7';
+    const APP_VERSION = 'v2.5.8';
     const KEYS = {
-      records: 'alliance_wpr_records_v57',
-      ehs: 'alliance_wpr_ehs_v57',
-      materials: 'alliance_wpr_materials_v57',
-      projects: 'alliance_wpr_projects_v57',
-      rosters: 'alliance_wpr_rosters_v57',
-      cloudUrl: 'alliance_wpr_cloud_url_v57',
-      autoCloud: 'alliance_wpr_auto_cloud_v57'
+      records: 'alliance_wpr_records_v58',
+      ehs: 'alliance_wpr_ehs_v58',
+      materials: 'alliance_wpr_materials_v58',
+      projects: 'alliance_wpr_projects_v58',
+      rosters: 'alliance_wpr_rosters_v58',
+      cloudUrl: 'alliance_wpr_cloud_url_v58',
+      autoCloud: 'alliance_wpr_auto_cloud_v58'
     };
 
     const DEFAULT_PROJECTS = [
@@ -525,7 +530,7 @@
         if (dbP) return dbP;
         dbP = new Promise((res, rej) => {
           if (!('indexedDB' in window)) return rej(new Error('no idb'));
-          const r = indexedDB.open('alliance_wpr_media_v57', 1);
+          const r = indexedDB.open('alliance_wpr_media_v58', 1);
           r.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' }); };
           r.onsuccess = () => res(r.result);
           r.onerror = () => rej(r.error);
@@ -561,7 +566,9 @@
       }),
       pendingPhotos: [],
       pendingEhsPhotos: [],
-      pendingMultiAreas: []
+      pendingMultiAreas: [],
+      prevRosters: loadJSON('alliance_wpr_prev_rosters_v58', {}),
+      lastRosterMode: 'previo'
     };
 
     function toast(msg) {
@@ -1305,18 +1312,42 @@
       };
 
       // Seguridad: Lista de personal + archivo base + OCR + Fotografías múltiples
-      const renderRoster = names => {
+      const renderRoster = items => {
         const l = document.getElementById('ehsNominalList');
-        l.innerHTML = names.map(n => `<div class="flex items-center gap-1.5 bg-white p-1.5 rounded-lg border"><input type="checkbox" class="r-check accent-emerald-700 shrink-0" checked /><input type="text" class="r-name flex-1 min-w-0 text-xs bg-transparent" value="${String(n).replace(/"/g,'&quot;')}" placeholder="Nombre" /><input type="text" class="r-comp w-24 text-[10.5px] bg-slate-50 border rounded px-1.5 py-0.5 text-slate-600" placeholder="Compañía" value="Alliance" /></div>`).join('');
+        const normItems = (items || []).map(x => typeof x === 'string'
+          ? { nombre: x, compania: 'Alliance', asistio: true }
+          : { nombre: x?.nombre || '', compania: x?.compania || 'Alliance', asistio: x?.asistio !== false }
+        );
+        l.innerHTML = normItems.map(p => `
+          <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-lg border">
+            <input type="checkbox" class="r-check accent-emerald-700 shrink-0" ${p.asistio ? 'checked' : ''} />
+            <input type="text" class="r-name flex-1 min-w-0 text-xs bg-transparent" value="${String(p.nombre).replace(/"/g,'&quot;')}" placeholder="Nombre" />
+            <input type="text" class="r-comp w-24 text-[10.5px] bg-slate-50 border rounded px-1.5 py-0.5 text-slate-600" placeholder="Compañía" value="${String(p.compania).replace(/"/g,'&quot;')}" />
+          </div>`).join('');
         document.getElementById('ehsNominalWrap').classList.remove('hidden');
-        const upd = () => { const all = l.querySelectorAll('.r-check').length; const ok = l.querySelectorAll('.r-check:checked').length; document.getElementById('rosterDiffLbl').textContent = `Asistentes: ${ok} · Faltistas: ${Math.max(0, all - ok)}`; };
-        l.querySelectorAll('.r-check').forEach(c => c.onchange = upd); upd();
+        const upd = () => {
+          const all = l.querySelectorAll('.r-check').length;
+          const ok = l.querySelectorAll('.r-check:checked').length;
+          document.getElementById('rosterDiffLbl').textContent = `Asistentes: ${ok} · Faltistas: ${Math.max(0, all - ok)}`;
+          document.getElementById('ehsTotalPers').value = ok;
+          document.getElementById('ehsBasePers').value = all;
+          document.getElementById('ehsFaltas').value = Math.max(0, all - ok);
+        };
+        l.querySelectorAll('.r-check').forEach(c => c.onchange = upd);
+        upd();
       };
       const runRosterAction = () => {
         const act = document.getElementById('selRosterAction').value;
         if (act === 'subir') document.getElementById('ehsBaseFileInput').click();
         else if (act === 'ocr') document.getElementById('ehsFotoListaInput').click();
-        else if (act === 'ver') renderRoster(state.rosters[document.getElementById('ehsProyecto').value] || []);
+        else if (act === 'ver') {
+          const proy = document.getElementById('ehsProyecto').value;
+          const mode = document.getElementById('selRosterMode').value;
+          const list = mode === 'previo'
+            ? (state.prevRosters[proy] || state.rosters[proy] || [])
+            : (state.rosters[proy] || []);
+          renderRoster(list);
+        }
         else if (act === 'add') renderRoster([...Array.from(document.querySelectorAll('#ehsNominalList .r-name')).map(i => i.value), '']);
       };
       document.getElementById('btnRunRosterAction').onclick = runRosterAction;
@@ -1329,12 +1360,24 @@
         })).filter(x => x.nombre);
         const ok = detail.filter(x => x.asistio).length;
         const falt = Math.max(0, detail.length - ok);
+        const proy = document.getElementById('ehsProyecto').value;
+        const mode = document.getElementById('selRosterMode').value;
         state.lastRosterDetail = detail;
-        state.rosters[document.getElementById('ehsProyecto').value] = detail.map(x => x.nombre);
-        saveJSON(KEYS.rosters, state.rosters);
-        document.getElementById('ehsTotalPers').value = ok; document.getElementById('ehsBasePers').value = detail.length; document.getElementById('ehsFaltas').value = falt;
-        document.getElementById('ehsNominalList').innerHTML = ''; document.getElementById('ehsNominalWrap').classList.add('hidden');
-        syncKPIs(); toast(`Lista confirmada: ${ok} asist., ${falt} faltas.`);
+        state.lastRosterMode = mode;
+        if (mode === 'base') {
+          state.rosters[proy] = detail.map(x => x.nombre);
+          saveJSON(KEYS.rosters, state.rosters);
+        } else {
+          state.prevRosters[proy] = detail;
+          saveJSON('alliance_wpr_prev_rosters_v58', state.prevRosters);
+        }
+        document.getElementById('ehsTotalPers').value = ok;
+        document.getElementById('ehsBasePers').value = detail.length;
+        document.getElementById('ehsFaltas').value = falt;
+        document.getElementById('ehsNominalList').innerHTML = '';
+        document.getElementById('ehsNominalWrap').classList.add('hidden');
+        syncKPIs();
+        toast(`${mode === 'base' ? 'Base' : 'Previo'} confirmado: ${ok} asist., ${falt} faltas.`);
       };
       document.getElementById('ehsBaseFileInput').onchange = e => {
         const f = e.target.files?.[0]; if (!f) return;
@@ -1360,10 +1403,54 @@
         r.readAsText(f); e.target.value = '';
       };
       document.getElementById('ehsFotoListaInput').onchange = async e => {
-        const f = e.target.files?.[0]; if (!f || !window.Tesseract) return;
-        toast('Leyendo lista con OCR...');
-        const { data } = await Tesseract.recognize(f, 'spa');
-        renderRoster((data.text || '').split(/\r?\n/).map(s => s.trim()).filter(s => s.length > 4).slice(0, 40));
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const st = document.getElementById('ehsOcrStatus');
+        const showSt = (msg, err = false) => {
+          if (!st) return;
+          st.textContent = msg;
+          st.className = `text-[10.5px] font-bold px-2.5 py-1.5 rounded-lg border ${err ? 'bg-red-50 border-red-300 text-alliance-red' : 'bg-indigo-50 border-indigo-200 text-indigo-950'}`;
+          st.classList.remove('hidden');
+        };
+        if (!window.Tesseract) {
+          showSt('OCR no disponible (sin conexión a Tesseract). Usa Subir base o +.', true);
+          return;
+        }
+        showSt('Leyendo lista con OCR (0%)...');
+        try {
+          const worker = await Tesseract.createWorker('spa', 1, {
+            logger: m => {
+              if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                showSt(`Leyendo lista con OCR (${Math.round(m.progress * 100)}%)...`);
+              }
+            }
+          });
+          const { data } = await worker.recognize(f);
+          await worker.terminate();
+          const rawLines = (data.text || '').split(/\r?\n/);
+          const cleaned = rawLines
+            .map(line => line
+              .replace(/^\s*[\d.)\-•|■□✓✔✗✘]+\s*/, '')
+              .replace(/\b(asisti[oó]|falta|presente|firma|compa[ñn][ií]a|nombre|puesto|dc-?3)\b.*$/i, '')
+              .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s.'-]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+            )
+            .filter(name => name.length >= 4 && /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(name))
+            .slice(0, 60);
+          if (!cleaned.length) {
+            showSt('No se detectaron nombres claros. Intenta con foto más nítida o Subir base.', true);
+            return;
+          }
+          renderRoster(cleaned);
+          showSt(`OCR listo: ${cleaned.length} nombre(s) detectados. Revisa y toca Confirmar.`);
+          toast(`OCR detectó ${cleaned.length} nombres.`);
+        } catch (err) {
+          showSt('Error al leer OCR. Intenta de nuevo o usa Subir base.', true);
+          toast('Error en OCR de lista.');
+        } finally {
+          e.target.value = '';
+        }
       };
 
       // Fotografías múltiples Seguridad
